@@ -155,9 +155,10 @@
 .text ul li::before { content: none; }
 
 /* A modern Mac window inside an old one. A scene keeps its shape: "--shape" says how many times wider
-   than high it is. "cqi" is a hundredth of its width. */
+   than high it is. "cqi" is a hundredth of its width. The width leaves out the 6 points at both sides,
+   because Safari would count them when it works out the height. */
 #win-log, #win-main { height: auto; }
-.scene { container-type: inline-size; flex: none; box-sizing: border-box; aspect-ratio: var(--shape); margin: 0 6px; border: 2px solid; border-color: #777 #fff #fff #777; background: #b4b4c6; overflow: hidden; }
+.scene { container-type: inline-size; flex: none; width: calc(100% - 12px); box-sizing: border-box; aspect-ratio: var(--shape); margin: 0 6px; border: 2px solid; border-color: #777 #fff #fff #777; background: #b4b4c6; overflow: hidden; }
 .scene img { width: 97cqi; margin: 1.5cqi; filter: drop-shadow(0 .5cqi .8cqi rgb(0 0 0 / .35)); }
 
 /* The app's log. The real one is 620 points wide and 384 high, and here there are 10 around it. "--u" is
