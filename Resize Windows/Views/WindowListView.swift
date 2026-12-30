@@ -15,6 +15,7 @@ struct WindowListView: View {
     /// "onChange" lines below keep both the same.
     @State private var selection: WindowInfo.ID?
 
+    /// The list, with the checkbox at the bottom.
     var body: some View {
         // A standard Mac list. The "$" lets the list change the selection, not only read it.
         // "safeAreaInset" keeps the checkbox at the bottom while the list scrolls above it.
@@ -55,8 +56,10 @@ struct WindowListView: View {
 
 /// One row: the app's icon, the window's title, and a smaller line under it.
 private struct WindowRow: View {
+    /// The window this row is about.
     let window: WindowInfo
 
+    /// From left to right: the icon, the two lines of text, and sometimes a symbol.
     var body: some View {
         // The ".help" at the end shows the full title when the pointer rests on the row, in case it
         // was cut short.
@@ -111,6 +114,7 @@ struct AppIcon: View {
     /// The number macOS gives every running app. We use it to ask for that app's icon.
     let processID: pid_t
 
+    /// If macOS gives us an icon, show it. Otherwise show the plain symbol.
     var body: some View {
         if let icon = NSRunningApplication(processIdentifier: processID)?.icon {
             Image(nsImage: icon).resizable().accessibilityHidden(true)

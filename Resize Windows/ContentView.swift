@@ -11,6 +11,8 @@ struct ContentView: View {
     /// The app's shared memory. When something in it changes, the window redraws by itself.
     @EnvironmentObject private var model: AppModel
 
+    /// What the window shows. "Group" treats what is inside it as one thing, so that the two
+    /// ".frame" lines at the end set the size of both screens.
     var body: some View {
         Group {
             // macOS only lets this app resize windows after the person allows it.
@@ -76,10 +78,15 @@ struct ContentView: View {
 
 /// A picture with a title and a message, for when there is nothing else to show.
 struct PlaceholderView: View {
+    /// The picture. If nobody gives us another one, it shows an empty screen.
     var preview = DisplayPreview()
+
+    /// The two texts. "LocalizedStringKey" means that they are shown in the language of the
+    /// person's Mac.
     let title: LocalizedStringKey
     let message: LocalizedStringKey
 
+    /// The picture, the title and the message, from top to bottom.
     var body: some View {
         VStack(spacing: 6) {
             preview
@@ -96,6 +103,7 @@ struct PlaceholderView: View {
     }
 }
 
+/// An "extension" adds something new to code that already exists, here to every view.
 extension View {
     /// Keeps the list on the left from being hidden, because the window's width depends on it.
     @ViewBuilder fileprivate func alwaysVisibleSidebar() -> some View {
@@ -112,10 +120,13 @@ extension View {
 /// An invisible view that stops the list on the left from being hidden, also by dragging its edge.
 /// SwiftUI has no setting for that, so this uses AppKit, Apple's older toolkit underneath it.
 private struct SidebarLock: NSViewRepresentable {
+    /// SwiftUI asks for the view once, and then shows it.
     func makeNSView(context: Context) -> NSView { LockView() }
 
+    /// SwiftUI calls this when something changed. Nothing in this view can change, so it is empty.
     func updateNSView(_ view: NSView, context: Context) {}
 
+    /// The invisible view itself, made with AppKit.
     private final class LockView: NSView {
         /// Keeps watching the setting for as long as this view exists.
         private var observation: NSKeyValueObservation?
@@ -128,6 +139,7 @@ private struct SidebarLock: NSViewRepresentable {
             DispatchQueue.main.async { [weak self] in self?.lockSidebar() }
         }
 
+        /// Finds the list on the left and makes sure that it can't be hidden.
         private func lockSidebar() {
             // Views sit inside other views. Go up one step at a time until we reach the one that
             // splits the window in two. Its first part is the list.

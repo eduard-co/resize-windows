@@ -231,8 +231,10 @@ struct ResolutionPickerView: View {
 /// The selected window's icon and name at the very top. When no window is selected its place stays
 /// empty, because the top of our own window would get smaller without it.
 struct TitleToolbar: ToolbarContent {
+    /// The selected window, if there is one.
     let window: WindowInfo?
 
+    /// What goes into the bar at the top.
     var body: some ToolbarContent {
         // Newer versions of macOS need one extra instruction.
         if #available(macOS 26.0, *) {
@@ -247,6 +249,8 @@ struct TitleToolbar: ToolbarContent {
         }
     }
 
+    /// The window's icon and name, or an empty space of the same height.
+    /// "@ViewBuilder" allows an "if" that shows one thing or another.
     @ViewBuilder private var title: some View {
         if let window {
             WindowTitle(window: window)
@@ -258,8 +262,10 @@ struct TitleToolbar: ToolbarContent {
 
 /// The icon, title and app name at the top.
 private struct WindowTitle: View {
+    /// The window to name.
     let window: WindowInfo
 
+    /// The icon on the left, and two lines of text beside it.
     var body: some View {
         HStack(spacing: 10) {
             AppIcon(processID: window.processID).frame(width: 28, height: 28)
@@ -278,6 +284,7 @@ private struct WindowTitle: View {
 
 /// The small arrows that mark a size as larger than the display.
 private struct TooBigSymbol: View {
+    /// The arrows are a picture that comes with macOS. We only pick its size and color.
     var body: some View {
         Image(systemName: "arrow.up.left.and.arrow.down.right")
             .imageScale(.small)
@@ -288,8 +295,11 @@ private struct TooBigSymbol: View {
 
 /// How a size button looks: plain, tinted under the pointer, and darker while it is clicked.
 private struct SizeButtonStyle: ButtonStyle {
+    /// True if the pointer is on the button, or if it was reached with the keyboard.
     let isHighlighted: Bool
 
+    /// SwiftUI hands us the button's contents and tells us whether it is being clicked. We answer
+    /// with how it should look.
     func makeBody(configuration: Configuration) -> some View {
         // How strong the color is, from 0 (invisible) to 1 (solid).
         let strength = configuration.isPressed ? 0.35 : isHighlighted ? 0.2 : 0
@@ -306,6 +316,8 @@ private struct SizeButtonStyle: ButtonStyle {
     }
 }
 
+/// An "extension" adds something new to code that already exists. Here it is a small text that only
+/// this file needs.
 extension WindowInfo {
     /// The small note shown with a size: "Current size" if the window already has that size,
     /// "Larger than screen" if it wouldn't fit, or nothing at all (`nil` is Swift's word for
@@ -322,6 +334,7 @@ extension WindowInfo {
 
 /// The two boxes where you type your own width and height, and the button beside them.
 private struct CustomResolutionView: View {
+    /// The app's shared memory. We need it to ask for a resize.
     @EnvironmentObject private var model: AppModel
 
     /// The window that gets the typed size.
@@ -336,6 +349,7 @@ private struct CustomResolutionView: View {
     @AppStorage("customWidth") private var width = ""
     @AppStorage("customHeight") private var height = ""
 
+    /// The title, then the boxes and the button in one row, then a hint.
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Custom size").foregroundStyle(.secondary)
@@ -405,8 +419,10 @@ private struct CustomResolutionView: View {
 
 /// Says how the last resize went, with a green, orange or red symbol.
 struct StatusView: View {
+    /// How it went, with the text to show.
     let status: AppModel.Status
 
+    /// "switch" picks the line that matches how it went. Each one has its own symbol and color.
     var body: some View {
         switch status {
         case .success(let text): label(text, symbol: "checkmark.circle.fill", color: .green)

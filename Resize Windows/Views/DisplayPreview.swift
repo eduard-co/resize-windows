@@ -19,6 +19,8 @@ struct DisplayPreview: View {
     /// size. The "?" means it can be missing, and then it isn't drawn.
     var window: CGRect?
     var target: CGRect?
+
+    /// True if the window fills the whole screen. Then there is no menu bar to draw.
     var isFullScreen = false
 
     /// True for people who asked their Mac to avoid moving things around.
@@ -27,6 +29,7 @@ struct DisplayPreview: View {
     /// The accent color as the Mac uses it for selected rows, which is a bit darker.
     private static let strongAccent = Color(nsColor: .selectedContentBackgroundColor)
 
+    /// The whole picture, drawn from back to front.
     var body: some View {
         // "GeometryReader" tells us how much room the picture gets. The lines after its closing
         // brace round the corners and draw the dark frame around the screen.
@@ -76,6 +79,7 @@ struct DisplayPreview: View {
         .accessibilityHidden(true)
     }
 
+    /// The shape of a window: a rectangle with round corners.
     private var outline: RoundedRectangle { RoundedRectangle(cornerRadius: 8, style: .continuous) }
 
     /// The background: the Mac's accent color, a bit lighter at the top and darker at the bottom.
@@ -114,6 +118,7 @@ struct DisplayPreview: View {
     }
 }
 
+/// An "extension" adds something to code that already exists. This one adds a ready-made example.
 extension DisplayPreview {
     /// Shows what the app does, for when there is no real window to show.
     static var example: DisplayPreview {
@@ -131,6 +136,7 @@ extension DisplayPreview {
     }
 }
 
+/// And this one teaches "Display", from WindowManaging.swift, how to find the main display.
 extension Display {
     /// The display with the active window, moved to the origin because only its shape matters.
     /// "static" means it belongs to the idea of a display, not to one display, so any code can ask
@@ -152,8 +158,10 @@ extension Display {
 
 /// A tiny made-up window: three colored buttons and a few lines that stand for text.
 private struct MiniatureWindow: View {
+    /// Windows in full screen have no round corners.
     let isFullScreen: Bool
 
+    /// An almost white background, with the buttons and the lines on top of it.
     var body: some View {
         Color(white: 0.98)
             .overlay(alignment: .topLeading) {
@@ -184,6 +192,7 @@ private struct MiniatureWindow: View {
     }
 }
 
+/// This one adds something to every view, but only for the code in this file.
 extension View {
     /// A shortcut to put a view at an exact place with an exact size. "max(0, …)" makes sure the
     /// size is never below zero, which would be an error.

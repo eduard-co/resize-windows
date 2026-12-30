@@ -1,3 +1,6 @@
+// Tests are small programs that check the app for us. The ones in this file check that every text
+// in the app has a translation, so that nobody sees half English and half Romanian.
+
 import XCTest
 
 /// Checks that no text in the app was left untranslated.
@@ -12,6 +15,7 @@ final class LocalizationTests: XCTestCase {
     /// The languages to check, by their short codes. "ro" is Romanian.
     private let languages = ["ro"]
 
+    /// Does every text have a finished translation in every language?
     func testEveryTextIsTranslated() throws {
         // Step 1: find the list and read it. The test fails here if the list is missing or empty.
         let url = try XCTUnwrap(
@@ -68,6 +72,7 @@ final class LocalizationTests: XCTestCase {
 /// The shape of the list, so that Swift knows how to read it. The names match those in the file. A
 /// question mark means that the file may leave that part out.
 private struct Catalog: Decodable {
+    /// All the texts. You look one up by its name, as in a dictionary.
     let strings: [String: Entry]
 
     /// One text in the app, with its translations by language code.

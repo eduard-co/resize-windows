@@ -37,6 +37,7 @@ TEST_RUNNER_LIVE_WINDOW_TESTS=1 xcodebuild test -project "Resize Windows.xcodepr
 
 Add it to `AspectRatio.resolutions` in `Resize Windows/Windows/Resolution.swift`, in size order, and
 to the table in the README. The tests check the order and the ratio.
+If the longest column gets longer, also add 28 to `minimumHeight` in `ContentView.swift`.
 
 ## Text and languages
 
@@ -50,3 +51,16 @@ Pass numbers into text as `String(number)`, so that sizes and codes don't get th
 To add a language, open the file in Xcode, click **+** at the bottom of its sidebar and translate
 every entry. Use the names Apple uses in that language for macOS screens and commands, then add the
 language to `LocalizationTests`.
+
+## Comments
+
+Comments are written for someone who knows only the very basics of programming:
+
+- Start each file with a few plain sentences on what it is for.
+- Put `///` above each type, function and property to say what it is. Use `//` inside the code to
+  say what the next step does and why.
+- Explain a Swift or macOS term in a few words the first time it appears in a file.
+- Leave a blank line before a comment that follows code, and none between a comment and the code it
+  explains. Right after an opening bracket, no blank line is needed.
+- Leave a blank line between separate blocks of code too, even where there is no comment.
+- Skip what the code already says in plain English.
