@@ -1,3 +1,5 @@
+<img src="docs/icon.png" width="128" alt="Resize Windows icon">
+
 # Resize Windows
 
 A small Mac app that gives any open window an exact size. Pick a window from the list, pick a
