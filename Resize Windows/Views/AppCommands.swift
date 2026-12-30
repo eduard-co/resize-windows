@@ -22,6 +22,11 @@ struct AppCommands: Commands {
             Link("Resize Windows Documentation", destination: Self.repository("#readme"))
             Link("Report a Problem", destination: Self.repository("/issues/new"))
         }
+
+        // The Debug build, the version for developers, has one more menu.
+        #if DEBUG
+        DebugCommands()
+        #endif
     }
 
     /// The name of the Resize menu at the top of the screen.

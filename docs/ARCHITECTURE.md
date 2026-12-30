@@ -9,6 +9,7 @@ Resize Windows/
   LayoutKeeper.swift  Restoring windows when displays are connected or disconnected.
   ContentView.swift   Switches between the permission screen and the window list.
   Views/              The other SwiftUI views.
+  Debug/              Extras for developers: the Debug menu and live log. Not in the Release build.
   Windows/            Finding and resizing windows, presets, geometry. No UI.
 Resize WindowsTests/  Unit tests, hosted by the app.
 Safari Extension/     The Safari button. Embedded in the app.

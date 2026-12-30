@@ -4,6 +4,11 @@
 
 import ApplicationServices
 
+// The Debug build, the version for developers, also needs the lock that DebugOptions.swift uses.
+#if DEBUG
+import Synchronization
+#endif
+
 /// Everything about the permission, in one place.
 ///
 /// An "enum" is normally a list of choices. This one has no choices: it is only used as a named
@@ -13,7 +18,14 @@ import ApplicationServices
 /// draws the screen could.
 nonisolated enum AccessibilityPermission {
     /// True if the person has allowed this app to see and resize other apps' windows.
-    static var isGranted: Bool { AXIsProcessTrusted() }
+    static var isGranted: Bool {
+        // The Debug menu can pretend that we don't have it, to show the permission screen.
+        #if DEBUG
+        if DebugOptions.hidesPermission.withLock({ $0 }) { return false }
+        #endif
+
+        return AXIsProcessTrusted()
+    }
 
     /// Shows the system prompt and adds the app to the list in System Settings.
     /// The app can only ask. The person has to turn on the switch themselves.

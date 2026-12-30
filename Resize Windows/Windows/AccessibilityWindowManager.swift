@@ -315,13 +315,20 @@ actor AccessibilityWindowManager: WindowManaging {
 
         // "map" does the same thing to every item in a list. Here it turns each display's
         // rectangles the right way up. See ScreenGeometry.swift for why that is needed.
-        return NSScreen.screens.map {
+        let displays = NSScreen.screens.map {
             Display(
                 id: displayID(of: $0),
                 frame: ScreenGeometry.flipped($0.frame, primaryDisplayHeight: primary.frame.height),
                 visibleFrame: ScreenGeometry.flipped(
                     $0.visibleFrame, primaryDisplayHeight: primary.frame.height))
         }
+
+        // The Debug menu can pretend that a monitor was connected or disconnected.
+        #if DEBUG
+        return DebugOptions.shared.pretend(displays)
+        #else
+        return displays
+        #endif
     }
 
     /// A code that belongs to this display and stays the same when it is connected again. It is

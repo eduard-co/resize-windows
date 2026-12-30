@@ -77,7 +77,13 @@ private struct MainWindowContent: View {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     /// The app's memory: the list of windows, which one is picked, and so on.
     /// The main window and the menu bar pop-up both use this one.
+    #if DEBUG
+    // Only in the Debug build, the version for developers: also write down what happens. Lines
+    // between "#if DEBUG" and "#endif" are left out of the version that people download.
+    let model = AppModel(windowManager: DebugWindowManager(real: AccessibilityWindowManager()))
+    #else
     let model = AppModel()
+    #endif
 
     /// The code that opens the main window again. The "?" means that it can be missing, which it
     /// is until that window has been on the screen once.
@@ -155,6 +161,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // The person opened the app, so bring it in front of the other apps.
             NSApp.activate(ignoringOtherApps: true)
         }
+
+        #if DEBUG
+        DebugLog.shared.start()
+        #endif
     }
 
     /// Shows the main window and brings it to the front.

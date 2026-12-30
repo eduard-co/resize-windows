@@ -63,10 +63,18 @@ final class MenuBarController: NSObject {
         panel.contentView = hostingView
         panel.onEscape = { [weak self] in self?.close() }
 
+        // The Debug build, the version for developers, gets a hammer. That way you can tell the two
+        // apart when both are running.
+        #if DEBUG
+        let symbol = "hammer"
+        #else
+        let symbol = "macwindow"
+        #endif
+
         // The picture comes with macOS. The description is for VoiceOver, which reads the screen
         // aloud.
         statusItem.button?.image = NSImage(
-            systemSymbolName: "macwindow", accessibilityDescription: "Resize Windows")
+            systemSymbolName: symbol, accessibilityDescription: "Resize Windows")
         if #available(macOS 27.0, *) {
             // Since macOS 27, the menu bar itself says when to show and hide something custom.
             statusItem.expandedInterfaceDelegate = self
