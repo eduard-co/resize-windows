@@ -58,7 +58,7 @@
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Centrează la redimensionare"
+            "value" : "Centrați la redimensionare"
           }
         }
       }
@@ -68,7 +68,7 @@
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Centrează ferestrele la redimensionare"
+            "value" : "Centrați ferestrele la redimensionare"
           }
         }
       }
@@ -198,7 +198,7 @@
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deschide Resize Windows"
+            "value" : "Deschideți Resize Windows"
           }
         }
       }
@@ -208,7 +208,7 @@
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deschide Configurări sistem"
+            "value" : "Deschideți Configurări sistem"
           }
         }
       }
@@ -228,7 +228,7 @@
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Termină Resize Windows"
+            "value" : "Închideți aplicația Resize Windows"
           }
         }
       }
@@ -238,7 +238,7 @@
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Raportează o problemă"
+            "value" : "Raportați o problemă"
           }
         }
       }
@@ -248,7 +248,7 @@
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Redimensionează"
+            "value" : "Redimensionați"
           }
         }
       }

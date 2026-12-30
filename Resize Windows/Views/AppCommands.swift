@@ -17,7 +17,7 @@ struct AppCommands: Commands {
     ///
     /// In English, "Resize" can name a menu or tell the app to do something. Other languages use
     /// two different words: in Romanian the menu is "Redimensionare" and the button
-    /// "Redimensionează". So the menu gets its own label in the translation file, `resizeMenuName`,
+    /// "Redimensionați". So the menu gets its own label in the translation file, `resizeMenuName`,
     /// instead of sharing the button's. `defaultValue` is the English text, and `comment` is a hint
     /// for translators.
     private static var resizeMenuName: String {
