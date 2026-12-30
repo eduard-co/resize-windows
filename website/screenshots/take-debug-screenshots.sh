@@ -1,7 +1,8 @@
 #!/bin/bash
 # Takes the pictures of the Debug build, the version of the app for developers, for the hidden page
-# of the website: its icon, its live log and its menu. They go to website/site/images. Run it again
-# whenever one of those looks different:
+# of the website: its icon, its live log and its menu. Only the icon goes to website/site/images. The
+# page shows the log and the menu as text, so those pictures are for you: copy what they say into
+# website/site/index.html. Run it again whenever one of those looks different:
 #
 #     website/screenshots/take-debug-screenshots.sh
 #
@@ -144,5 +145,10 @@ for name in debug-icon debug-log-light debug-log-dark debug-menu; do
     fi
 done
 mkdir -p "$project/website/site/images"
-cp "$work/images/"*.png "$project/website/site/images/"
-echo "Done. The pictures are in website/site/images."
+cp "$work/images/debug-icon.png" "$project/website/site/images/"
+
+# The other pictures go to a temporary folder outside the project, which macOS empties by itself.
+to_read="${TMPDIR:-/tmp}/resize-windows-debug-pictures"
+mkdir -p "$to_read"
+cp "$work/images/"debug-log-*.png "$work/images/debug-menu.png" "$to_read/"
+echo "Done. The icon is in website/site/images. The log and the menu, to copy from, are in $to_read."

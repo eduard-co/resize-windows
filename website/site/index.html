@@ -279,7 +279,7 @@
 
     <!-- The windows. "--x" and "--y" say where each one starts, and "--w" and "--h" how big it is. -->
     <div id="desktop">
-        <section class="win" id="win-menu" aria-label="Debug menu" style="--x: 43%; --y: 45%; --w: 540px">
+        <section class="win" id="win-menu" aria-label="Debug menu" style="--x: 49%; --y: 45%; --w: 540px">
             <h2>Debug menu</h2>
             <div class="text">
                 <p>What’s in the app’s own Debug menu:</p>
@@ -295,15 +295,31 @@
             <p class="info">5 items</p>
         </section>
 
-        <section class="win" id="win-log" aria-label="The app’s live log" style="--x: 5%; --y: 49%; --w: 500px">
+        <section class="win" id="win-log" aria-label="The app’s live log" style="--x: 5%; --y: 49%; --w: 620px">
             <h2>The app’s live log</h2>
-            <div class="photo">
-                <picture>
-                    <source srcset="images/debug-log-dark.png" media="(prefers-color-scheme: dark)">
-                    <img src="images/debug-log-light.png" alt="The Live Log window of the app, with a line for every scan and every resize.">
-                </picture>
+            <!-- Lines that the app's own log wrote while it worked with made-up windows. They are text and
+                 not a picture, so that they stay sharp at any size. -->
+            <div class="applog">
+                <ol>
+                    <li><time>01:34:29</time>Opened. Language: en. Permission: true</li>
+                    <li><time>01:34:29</time>Scan: 7 windows in 45 ms</li>
+                    <li><time>01:34:30</time>Safari: asked for 1440 × 900, got 1440 × 900 (115 ms)</li>
+                    <li><time>01:34:30</time>Safari: now 1440 × 900 at 144, 90, was 1280 × 800</li>
+                    <li><time>01:34:31</time>Notes: asked for 1024 × 768, got 1024 × 768 (90 ms)</li>
+                    <li><time>01:34:31</time>Notes: now 1024 × 768 at 352, 156, was 900 × 640</li>
+                    <li><time>01:34:31</time>Terminal: asked for 800 × 600, got 797 × 594 (62 ms)</li>
+                    <li><time>01:34:31</time>Terminal: now 797 × 594 at 466, 243, was 820 × 520</li>
+                    <li><time>01:34:39</time>Displays: pretending that a monitor is plugged in</li>
+                    <li><time>01:34:46</time>Displays: back to the real ones</li>
+                    <li><time>01:34:50</time>Safari: asked to move to 1440 × 900 at 144, 90, got 1440 × 900 at 144, 90</li>
+                    <li><time>01:34:50</time>Terminal: asked to move to 797 × 594 at 466, 243, got 797 × 594 at 466, 243</li>
+                    <li><time>01:34:50</time>Pages: asked to move to 1024 × 768 at 352, 156, got 1024 × 768 at 352, 156</li>
+                    <li><time>01:34:50</time>Preview: asked to move to 760 × 900 at 484, 90, got 760 × 900 at 484, 90</li>
+                    <li><time>01:34:50</time>Notes: asked to move to 1024 × 768 at 352, 156, got 1024 × 768 at 352, 156</li>
+                </ol>
+                <p>Scan: 28 ms, average 25 ms, slowest 45 ms</p>
             </div>
-            <p class="info">What it asked for, and what it got. Never the titles of your windows.</p>
+            <p class="info">Real lines, made-up windows. It never logs their titles.</p>
         </section>
 
         <section class="win" id="win-page" aria-label="Live log of this page" style="--x: 41%; --y: 5%; --w: 600px; --h: 290px">

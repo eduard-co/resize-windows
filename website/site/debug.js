@@ -68,17 +68,45 @@
 
     // Resizes a window. It can't get too small or stick out, so it may get another size than the one
     // that was asked for. That is exactly what the real app has to deal with too.
+    // The strip at the bottom is for the π, which would otherwise lie on the window's corner.
     const resize = (win, width, height) => {
         width = Math.max(Math.min(width, desktop.clientWidth - win.offsetLeft), 240);
-        height = Math.max(Math.min(height, desktop.clientHeight - win.offsetTop), 140);
+        height = Math.max(Math.min(height, desktop.clientHeight - win.offsetTop - 46), 140);
         win.style.width = `${width}px`;
         win.style.height = `${height}px`;
+
+        // The log of this page keeps its newest line in sight.
+        for (const lines of all("#log", win)) lines.scrollTop = lines.scrollHeight;
     };
 
-    // Writes down how a resize went, in the same words as the app's own log.
+    // Resizes the window with the app's log. Its shape stays the same: the log in it is always twice as
+    // wide as it is high. "debug.css" makes the height follow, so only the width has to be worked out.
+    const resizeInShape = (win, width, height) => {
+        const picture = one(".applog", win);
+
+        // What the window has around the log: borders at the sides, the title and the line below it.
+        const sides = win.offsetWidth - picture.offsetWidth;
+        const rest = win.offsetHeight - picture.offsetHeight;
+        const widthFor = (someHeight) => (someHeight - rest) * 2 + sides;
+
+        // The pointer asks for a width and a height that rarely fit together, so take the middle.
+        const wanted = (width + widthFor(height)) / 2;
+        const room = desktop.clientHeight - 46;
+        const largest = Math.min(desktop.clientWidth, widthFor(room));
+        win.style.width = `${Math.max(Math.min(wanted, largest), 240)}px`;
+
+        // At the edge of the screen it moves up or left to make room, so it can fill the whole screen.
+        const left = Math.min(win.offsetLeft, desktop.clientWidth - win.offsetWidth);
+        const top = Math.min(win.offsetTop, room - win.offsetHeight);
+        move(win, left, top);
+    };
+
+    // Writes down how a resize went, in the same words as the app's own log. Nothing is smaller than 0,
+    // even if someone drags the corner far past the other side.
     const report = (win, width, height) => {
+        const asked = label(Math.max(width, 0), Math.max(height, 0));
         const got = label(win.offsetWidth, win.offsetHeight);
-        write(`${nameOf(win)}: asked for ${label(width, height)}, got ${got}`);
+        write(`${nameOf(win)}: asked for ${asked}, got ${got}`);
     };
 
     // Follows the mouse or a finger from the moment it presses "handle" until it lets go. "during"
@@ -104,6 +132,7 @@
 
     for (const win of windows) {
         const title = one("h2", win);
+        const change = win.id === "win-log" ? resizeInShape : resize;
 
         // The title gets a piece of plain background, so that the stripes stop beside the words.
         const words = document.createElement("span");
@@ -129,7 +158,7 @@
         follow(
             corner,
             () => [win.offsetWidth, win.offsetHeight],
-            ([width, height], right, down) => resize(win, width + right, height + down),
+            ([width, height], right, down) => change(win, width + right, height + down),
             ([width, height], right, down) => report(win, width + right, height + down));
 
         // The same with the arrow keys, 20 steps at a time.
@@ -140,16 +169,17 @@
             event.preventDefault();
 
             const wanted = [win.offsetWidth + step[0], win.offsetHeight + step[1]];
-            resize(win, ...wanted);
+            change(win, ...wanted);
             report(win, ...wanted);
         });
     }
 
-    // Puts all windows back where "index.html" wants them, as far as they fit.
+    // Puts all windows back where "index.html" wants them. On a low screen they move up, so that the
+    // corner that resizes them can be reached.
     const tidyUp = () => {
         for (const win of windows) {
             for (const name of ["left", "top", "width", "height"]) win.style[name] = "";
-            if (!isPhone()) move(win, win.offsetLeft, win.offsetTop);
+            if (!isPhone()) move(win, win.offsetLeft, Math.min(win.offsetTop, desktop.clientHeight - 46 - win.offsetHeight));
             bringToFront(win);
         }
     };
@@ -269,18 +299,17 @@
         audio.close();
         write("Modem: connected at 28800, or so it says");
         isDialing = false;
-        receivePictures();
+        receiveLog();
     };
 
-    // Lets the pictures come in slowly, from top to bottom. Taking the word "slow" away and putting it
-    // back starts the animation in "debug.css" again. Reading a size in between makes the browser
-    // notice.
-    const receivePictures = () => {
-        for (const photo of all(".photo")) {
-            photo.classList.remove("slow");
-            photo.offsetWidth;
-            photo.classList.add("slow");
-        }
+    // Lets the lines of the app's log come in slowly, from top to bottom. Taking the word "slow" away
+    // and putting it back starts the animation in "debug.css" again. Reading a size in between makes
+    // the browser notice.
+    const receiveLog = () => {
+        const lines = one(".applog");
+        lines.classList.remove("slow");
+        lines.offsetWidth;
+        lines.classList.add("slow");
     };
 
 
@@ -304,7 +333,7 @@
             boot.hidden = true;
             removeEventListener("keydown", finish);
             write("Started. Hello!");
-            receivePictures();
+            receiveLog();
             one("#found").focus({ preventScroll: true });
         };
 
