@@ -55,6 +55,16 @@ nonisolated extension AXUIElement {
         return value as? [AXUIElement] ?? []
     }
 
+    /// True if the window is gone for good.
+    ///
+    /// An app leaves out windows on other desktops when we ask for its list. But if we found such a
+    /// window earlier, we can still ask the window itself. Only a closed one no longer exists.
+    var isClosed: Bool {
+        var value: CFTypeRef?
+        let result = AXUIElementCopyAttributeValue(self, kAXRoleAttribute as CFString, &value)
+        return result == .invalidUIElement
+    }
+
     /// Where the window is and how big it is, together in one rectangle.
     var frame: CGRect? {
         // macOS keeps the place and the size separately, so ask for both.

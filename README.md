@@ -27,6 +27,10 @@ layouts.
 - Keeps the resized window on its display, and marks the sizes that are larger than the screen.
 - Stays in the menu bar when you close its window, and shows a Dock icon only while the window is
   visible. Click the menu bar icon to resize a window, reopen the app's window or quit.
+- Remembers where your windows are for each set of displays, if you turn on **Remember windows per
+  display** under the list. Unplug your monitor and the windows go to their places on the MacBook;
+  plug it back in and they return to the monitor. The MacBook alone, a monitor alone and both
+  together each have their own layout.
 - Opens when you log in, if you turn on **Open at login** under the list. It then starts with only
   its menu bar icon.
 - Offers the same sizes for the selected window in the **Resize** menu at the top of the screen.
@@ -71,6 +75,9 @@ Advanced, then **Allow unsigned extensions** under Developer.
   is 2560 × 1440 pixels in a screenshot.
 - **Windows on other Spaces** are usually missing from the list, because macOS doesn't report them.
   They appear once you switch to that Space.
+- **Window layouts** are kept in memory only. They are forgotten when you quit the app, restart the
+  Mac or close the window. With a set of displays it hasn't seen before, the app leaves windows where
+  macOS puts them and only shrinks those that don't fit.
 - **Full-screen windows** can't be resized until they leave full screen.
 - **Open at login** belongs to the copy of the app you turned it on in. Put the app in your
   Applications folder first. You can also change it in System Settings, under Login Items.
@@ -86,6 +93,7 @@ Advanced, then **Allow unsigned extensions** under Developer.
 - [x] Resize from the menu bar
 - [x] App icon
 - [x] Safari button that resizes the page
+- [x] Window layouts for each set of displays
 - [ ] Signed and notarized download
 
 ## Development

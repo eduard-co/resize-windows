@@ -74,6 +74,17 @@ nonisolated enum ScreenGeometry {
         return CGRect(origin: origin, size: size)
     }
 
+    /// Makes a window that is too big for the display just small enough, and moves it so that all of
+    /// it is visible. The answer is nil ("nothing") if the window already fits.
+    static func shrunk(_ window: CGRect, toFit display: CGRect) -> CGRect? {
+        // "||" means "or".
+        guard window.width > display.width || window.height > display.height else { return nil }
+
+        let size = CGSize(
+            width: min(window.width, display.width), height: min(window.height, display.height))
+        return frame(for: size, near: window.origin, in: display, centered: false)
+    }
+
     /// Where to put a window of `size` so that it stays as close as possible to `origin`, which is
     /// where its top-left corner is now, while being fully visible. A window too big for the
     /// display is aligned to its top-left corner, which keeps the title bar reachable.

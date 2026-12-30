@@ -12,6 +12,10 @@ import Foundation
 /// A "struct" is a small bundle of values that belong together.
 /// "CGRect" is a rectangle: a place and a size.
 nonisolated struct Display: Hashable, Sendable {
+    /// A code that stays the same when the display is disconnected and connected again. It is empty
+    /// if macOS doesn't know the display.
+    var id = ""
+
     /// The whole display.
     let frame: CGRect
 
@@ -131,4 +135,12 @@ nonisolated protocol WindowManaging: Sendable {
     /// requested one because apps enforce their own minimum, maximum and step sizes.
     /// With `centered`, the window also ends up in the middle of its display.
     func resize(_ id: WindowInfo.ID, to size: CGSize, centered: Bool) async throws -> CGSize
+
+    /// The ids of all windows that are still open, as far as we know. That includes windows that
+    /// `listWindows` found before but can't see now, because they are on another desktop.
+    func openWindows() async -> Set<WindowInfo.ID>
+
+    /// Puts a window in an exact place with an exact size, and returns where it ended up. Unlike
+    /// `resize`, this leaves a window that is shrunk into the Dock there.
+    func move(_ id: WindowInfo.ID, to frame: CGRect) async throws -> CGRect
 }

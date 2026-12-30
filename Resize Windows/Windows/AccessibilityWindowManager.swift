@@ -49,6 +49,10 @@ actor AccessibilityWindowManager: WindowManaging {
     /// up by its id and get the window that belongs to it.
     private var tracked: [WindowInfo.ID: TrackedWindow] = [:]
 
+    /// Windows we found earlier that are still open, but that their app didn't mention the last time
+    /// we looked. They are usually on another desktop.
+    private var elsewhere: [WindowInfo.ID: TrackedWindow] = [:]
+
     /// The number the newest window got.
     private var lastNumber = 0
 
@@ -59,8 +63,12 @@ actor AccessibilityWindowManager: WindowManaging {
         let apps = await Self.runningApps()
         let displays = await Self.displays()
 
-        // Two empty collections to fill: one for ourselves, and one for the rest of the app.
+        // Every window we know, whether we could see it last time or not.
+        let allKnown = tracked.merging(elsewhere) { seen, _ in seen }
+
+        // Empty collections to fill: two for ourselves, and one for the rest of the app.
         var found: [WindowInfo.ID: TrackedWindow] = [:]
+        var hidden: [WindowInfo.ID: TrackedWindow] = [:]
         var windows: [WindowInfo] = []
 
         for app in apps {
@@ -76,6 +84,10 @@ actor AccessibilityWindowManager: WindowManaging {
                 let previous = tracked.filter { $0.value.info.processID == app.processID }
                 found.merge(previous) { _, new in new }
                 windows += previous.values.sorted { $0.number < $1.number }.map(\.info)
+
+                // The same for its windows on other desktops.
+                let other = elsewhere.filter { $0.value.info.processID == app.processID }
+                hidden.merge(other) { _, new in new }
 
                 // "continue" means: go on with the next app.
                 continue
@@ -101,7 +113,7 @@ actor AccessibilityWindowManager: WindowManaging {
                 else { continue }
 
                 // Have we seen this window before? If not, give it the next number.
-                let known = tracked.first { CFEqual($0.value.element, element) }
+                let known = allKnown.first { CFEqual($0.value.element, element) }
                 if known == nil { lastNumber += 1 }
 
                 // Write down everything about it.
@@ -125,6 +137,13 @@ actor AccessibilityWindowManager: WindowManaging {
                 appWindows.append(window)
             }
 
+            // Did the app leave out a window we know? Unless that window was closed, keep it, so that
+            // we recognize it when it comes back.
+            for (id, window) in allKnown
+            where window.info.processID == app.processID && found[id] == nil {
+                if !window.element.isClosed { hidden[id] = window }
+            }
+
             // Apps report their windows front to back. Sorting by discovery instead keeps the
             // list from reshuffling whenever the user switches windows.
             windows += appWindows.sorted { $0.number < $1.number }.map(\.info)
@@ -132,7 +151,13 @@ actor AccessibilityWindowManager: WindowManaging {
 
         // Remember what we found for next time. Windows that were closed drop out here.
         tracked = found
+        elsewhere = hidden
         return windows
+    }
+
+    /// The ids of all windows that were open the last time we looked, on any desktop.
+    func openWindows() async -> Set<WindowInfo.ID> {
+        Set(tracked.keys).union(elsewhere.keys)
     }
 
     // MARK: - Resizing a window
@@ -194,6 +219,44 @@ actor AccessibilityWindowManager: WindowManaging {
         return final.size
     }
 
+    // MARK: - Moving a window
+
+    /// Puts a window in an exact place with an exact size, and answers with where it ended up.
+    func move(_ id: WindowInfo.ID, to frame: CGRect) async throws -> CGRect {
+        // "??" means: if it isn't in the first collection, look in the second.
+        guard let window = (tracked[id] ?? elsewhere[id])?.element, let current = window.frame
+        else { throw WindowError.windowClosed }
+
+        // Already there? Then leave it alone.
+        guard current != frame else { return current }
+        guard !window.bool(Self.fullScreenAttribute) else { throw WindowError.fullScreen }
+
+        // If the window can't be resized, we can still put it in the right place.
+        let canResize = window.isSettable(kAXSizeAttribute)
+        let size = canResize ? frame.size : current.size
+        var final = current
+
+        // Move first and then resize, twice at most, for the same reasons as in `resize` above.
+        for _ in 0..<2 {
+            let result = window.setPosition(frame.origin)
+            guard result == .success else { throw WindowError.refused(code: result.rawValue) }
+            if canResize { _ = window.setSize(size) }
+
+            final = try await settledFrame(of: window, target: size)
+            if final.origin == frame.origin, Resolution(final.size) == Resolution(size) { break }
+        }
+
+        // Resizing can push a window aside, so check its place once more.
+        if final.origin != frame.origin {
+            _ = window.setPosition(frame.origin)
+            final = window.frame ?? final
+        }
+
+        return final
+    }
+
+    // MARK: - Helper
+
     /// Waits until the window has the size we asked for, but not longer than about half a second.
     /// Some apps resize asynchronously or animate, so give them a moment to reach the target.
     private func settledFrame(of window: AXUIElement, target: CGSize) async throws -> CGRect {
@@ -214,7 +277,7 @@ actor AccessibilityWindowManager: WindowManaging {
 
     // MARK: - Asking macOS about apps and displays
 
-    // "@MainActor" sends these two back to the part of the app that draws the screen, because
+    // "@MainActor" sends these back to the part of the app that draws the screen, because
     // that is where macOS wants to be asked about such things.
 
     /// Apps that appear in the Dock. This app is left out: it has no reason to resize itself,
@@ -245,7 +308,7 @@ actor AccessibilityWindowManager: WindowManaging {
 
     /// All the displays that are connected to the Mac.
     @MainActor
-    private static func displays() -> [Display] {
+    static func displays() -> [Display] {
         // The first screen is always the primary one, which defines the coordinate origin: the
         // place that all the others are measured from.
         guard let primary = NSScreen.screens.first else { return [] }
@@ -254,9 +317,25 @@ actor AccessibilityWindowManager: WindowManaging {
         // rectangles the right way up. See ScreenGeometry.swift for why that is needed.
         return NSScreen.screens.map {
             Display(
+                id: displayID(of: $0),
                 frame: ScreenGeometry.flipped($0.frame, primaryDisplayHeight: primary.frame.height),
                 visibleFrame: ScreenGeometry.flipped(
                     $0.visibleFrame, primaryDisplayHeight: primary.frame.height))
         }
+    }
+
+    /// A code that belongs to this display and stays the same when it is connected again. It is
+    /// empty if there is none.
+    @MainActor
+    private static func displayID(of screen: NSScreen) -> String {
+        // macOS numbers the displays, but it can hand out other numbers next time. So use that
+        // number only to ask for the lasting code. 0 stands for a display that doesn't really exist.
+        let key = NSDeviceDescriptionKey("NSScreenNumber")
+        guard
+            let number = screen.deviceDescription[key] as? CGDirectDisplayID, number != 0,
+            let code = CGDisplayCreateUUIDFromDisplayID(number)?.takeRetainedValue()
+        else { return "" }
+
+        return CFUUIDCreateString(nil, code) as String
     }
 }

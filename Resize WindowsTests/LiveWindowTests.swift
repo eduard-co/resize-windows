@@ -94,6 +94,24 @@ final class LiveWindowTests: XCTestCase {
             XCTAssertEqual(frame.midX, display.midX, accuracy: 2, "Not centered at \(target)")
             XCTAssertEqual(frame.midY, display.midY, accuracy: 2, "Not centered at \(target)")
         }
+
+        // Step 6: put the window in an exact place, the way LayoutKeeper does when a monitor is
+        // connected or disconnected. We pick a spot a little below and to the right of the corner.
+        let corner = try XCTUnwrap(displays.first?.visibleFrame.origin)
+        let place = CGRect(x: corner.x + 40, y: corner.y + 30, width: 700, height: 500)
+        let result = try await manager.move(found.id, to: place)
+        XCTAssertEqual(result, place)
+
+        // Ask the window server where it really is. It can be a moment behind, so look up to 20
+        // times, with a twentieth of a second in between, and stop as soon as it is right.
+        var shown: CGRect?
+
+        for _ in 0..<20 where shown != place {
+            try await Task.sleep(nanoseconds: 50_000_000)
+            shown = Self.frame(ofWindowSized: place.size, processID: textEdit.processIdentifier)
+        }
+
+        XCTAssertEqual(shown, place)
     }
 
     /// Finds out where a window of this size really is, or nil ("nothing") if there isn't one.

@@ -144,6 +144,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // "[weak self]" means: use this AppDelegate if it still exists, but don't keep it alive.
         menuBar = MenuBarController(model: model) { [weak self] in self?.openMainWindow() }
 
+        // If the person wants it, start remembering where windows are for each set of displays.
+        model.updateLayoutKeeper()
+
         if LoginItem.isLogin(NSAppleEventManager.shared().currentAppleEvent) {
             // The person just logged in and didn't ask for our window. macOS 27 doesn't open it
             // then. In case another version does, close it, so only the menu bar icon stays.

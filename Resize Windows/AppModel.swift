@@ -68,6 +68,21 @@ final class AppModel: ObservableObject {
     /// The name under which that setting is saved.
     private static let centersWindowsKey = "centersWindows"
 
+    /// Should windows go back to where they were when a monitor is connected or disconnected?
+    /// Also remembered between launches. The places themselves are not.
+    @Published var remembersLayouts: Bool {
+        didSet {
+            UserDefaults.standard.set(remembersLayouts, forKey: Self.remembersLayoutsKey)
+            updateLayoutKeeper()
+        }
+    }
+
+    /// The name under which that setting is saved.
+    private static let remembersLayoutsKey = "remembersLayouts"
+
+    /// The helper that remembers the places and puts the windows back.
+    private let layoutKeeper: LayoutKeeper
+
     /// The helper that finds and resizes the real windows.
     /// See WindowManaging.swift for what it can do, and AccessibilityWindowManager.swift for how.
     private let windowManager: any WindowManaging
@@ -76,9 +91,19 @@ final class AppModel: ObservableObject {
     /// a test could pass in a pretend one instead.
     init(windowManager: any WindowManaging = AccessibilityWindowManager()) {
         self.windowManager = windowManager
+        layoutKeeper = LayoutKeeper(windowManager: windowManager)
 
         // Read the saved setting. "?? true" means: if nothing was saved yet, use true.
         centersWindows = UserDefaults.standard.object(forKey: Self.centersWindowsKey) as? Bool ?? true
+
+        // This one is off until someone turns it on. "bool" answers false if nothing was saved.
+        remembersLayouts = UserDefaults.standard.bool(forKey: Self.remembersLayoutsKey)
+    }
+
+    /// Starts or stops remembering where windows are, depending on the setting. The app also calls
+    /// this once when it opens.
+    func updateLayoutKeeper() {
+        if remembersLayouts { layoutKeeper.start() } else { layoutKeeper.stop() }
     }
 
     /// Everything we know about the window that is picked, or nil if none is.

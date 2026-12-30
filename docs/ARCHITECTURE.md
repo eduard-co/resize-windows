@@ -6,6 +6,7 @@ Resize Windows/
   MenuBarController.swift  The menu bar icon, and opening and closing its pop-up.
   AppModel.swift      State shared by the views.
   LoginItem.swift     Opening the app at login.
+  LayoutKeeper.swift  Restoring windows when displays are connected or disconnected.
   ContentView.swift   Switches between the permission screen and the window list.
   Views/              The other SwiftUI views.
   Windows/            Finding and resizing windows, presets, geometry. No UI.
@@ -26,6 +27,15 @@ Safari ExtensionTests/  Tests for the Safari button. They run in Node, not in Xc
 `AppModel` depends on the `WindowManaging` protocol, so the UI doesn't know about the Accessibility
 API. The main window and the menu bar pop-up share one `AppModel`, so a window picked in one is also
 picked in the other.
+
+## Window layouts
+
+`LayoutKeeper` runs only while its setting is on. Every two seconds it does one step:
+
+1. Normally it records where each window is, under the current `DisplaySetup`: the ids and sizes of
+   the connected displays. Places are relative to the display, so rearranging displays is harmless.
+2. When Core Graphics announces a display change, it stops recording. Once the displays have been
+   quiet for two seconds, it moves the windows to the places recorded for the new setup.
 
 ## Safari button
 
@@ -54,6 +64,14 @@ item's expanded interface session.
 **macOS keeps the "Open at login" setting.** The app reads `SMAppService.mainApp.status` instead of
 saving its own copy, because the setting can also be changed in System Settings. At login, macOS
 marks the event that opens the app, and `AppDelegate` then leaves the main window closed.
+
+**Layouts are recorded all the time, not when a display goes away.** By then macOS may have moved the
+windows. A recording counts only once the next one is taken without a display change in between, so
+one that caught windows in motion is dropped.
+
+**Windows on other Spaces keep their id.** Apps leave them out of their window list, but the
+`AXUIElement` found earlier stays valid until the window closes. `AccessibilityWindowManager` keeps
+those elements, and `LayoutKeeper` retries the ones it couldn't move when they are listed again.
 
 **No `LSUIElement`.** It would remove the Dock icon that shows for a fraction of a second at login,
 but on macOS 27 the menu bar then stays with the previous app after a normal start.

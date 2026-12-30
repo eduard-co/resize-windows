@@ -317,6 +317,16 @@
         }
       }
     },
+    "Remember windows per display" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rețineți ferestrele per monitor"
+          }
+        }
+      }
+    },
     "Report a Problem" : {
       "localizations" : {
         "ro" : {
@@ -480,6 +490,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Folosiți numere întregi de la %1$@ la %2$@"
+          }
+        }
+      }
+    },
+    "When you connect or disconnect a display, windows go back to the size and place they last had." : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Când conectați sau deconectați un monitor, ferestrele revin la ultima lor dimensiune și poziție."
           }
         }
       }
