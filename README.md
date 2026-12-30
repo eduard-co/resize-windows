@@ -22,15 +22,12 @@ layouts.
 
 ## Install
 
-There is no download yet, so build it from source. You need macOS 13 or later and Xcode 15 or
-later.
+There is no download yet, so build it from source. You need Xcode 27 or later. The app itself runs
+on macOS 13 or later.
 
-```sh
-git clone https://github.com/eduard-co/resize-windows.git
-cd resize-windows
-scripts/build-app.sh
-open "build/Resize Windows.app"
-```
+1. Clone this repository and open `Resize Windows.xcodeproj` in Xcode.
+2. Select the **Resize Windows** target and choose your own team under **Signing & Capabilities**.
+3. Press **Run**.
 
 ### Accessibility access
 

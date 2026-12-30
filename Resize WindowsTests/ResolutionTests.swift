@@ -1,6 +1,6 @@
 import XCTest
 
-@testable import ResizeWindowsCore
+@testable import Resize_Windows
 
 final class ResolutionTests: XCTestCase {
     func testEveryPresetMatchesItsAspectRatio() {

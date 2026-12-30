@@ -1,4 +1,3 @@
-import ResizeWindowsCore
 import SwiftUI
 
 struct ResolutionPickerView: View {

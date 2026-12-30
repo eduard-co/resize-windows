@@ -1,5 +1,4 @@
 import AppKit
-import ResizeWindowsCore
 import SwiftUI
 
 struct WindowListView: View {

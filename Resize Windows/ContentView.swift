@@ -1,5 +1,4 @@
 import AppKit
-import ResizeWindowsCore
 import SwiftUI
 
 struct ContentView: View {
@@ -56,4 +55,9 @@ struct PlaceholderView: View {
                 .frame(maxWidth: 340)
         }
     }
+}
+
+#Preview {
+    ContentView()
+        .environmentObject(AppModel())
 }

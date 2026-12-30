@@ -1,11 +1,13 @@
 # Architecture
 
 ```
-Sources/ResizeWindowsCore   Finding and resizing windows, presets, geometry. No UI.
-Sources/ResizeWindows       The SwiftUI app.
-Tests/ResizeWindowsCoreTests
-Resources/Info.plist        Copied into the app bundle.
-scripts/build-app.sh        Turns the built executable into a signed .app.
+Resize Windows/
+  MyApp.swift         The app and its main window.
+  AppModel.swift      State shared by the views.
+  ContentView.swift   Switches between the permission screen and the window list.
+  Views/              The other SwiftUI views.
+  Windows/            Finding and resizing windows, presets, geometry. No UI.
+Resize WindowsTests/  Unit tests, hosted by the app.
 ```
 
 ## Flow
@@ -30,6 +32,9 @@ Mac App Store, so distribution will be a notarized download.
 **`AccessibilityWindowManager` is an actor.** Accessibility calls block until the other app answers.
 The actor keeps them off the main thread, and a timeout limits the wait for an app that hangs. This
 app skips its own windows, since those calls would need the main thread.
+
+**Main actor by default.** The project isolates code to the main actor unless it says otherwise, so
+the types in `Windows/` are marked `nonisolated` to be usable from the window manager's actor.
 
 **Coordinates.** The Accessibility API puts the origin at the top left of the primary display, and
 AppKit at the bottom left. `ScreenGeometry` works only in the former; screens are converted once, in

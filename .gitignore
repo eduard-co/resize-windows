@@ -3,5 +3,4 @@
 .swiftpm/
 build/
 DerivedData/
-*.xcodeproj
 xcuserdata/

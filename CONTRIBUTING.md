@@ -1,46 +1,39 @@
 # Contributing
 
-The project is a plain Swift package with no dependencies. Open the folder in Xcode, or use the
-command line.
+Open `Resize Windows.xcodeproj` in Xcode 27 or later; older versions can't read the project format.
+There are no dependencies.
 
-```sh
-swift build              # compile
-swift test               # run the tests
-scripts/build-app.sh     # build "build/Resize Windows.app"
-```
+Choose your own team for both targets under **Signing & Capabilities**, then press Run (Command-R).
+Please leave the team change out of your commits.
 
-Use the app bundle rather than `swift run` to try the app: with `swift run`, macOS asks for
-Accessibility access for your terminal instead of for Resize Windows.
+New files in the `Resize Windows` and `Resize WindowsTests` folders join their target automatically.
 
 ## Accessibility access and rebuilding
 
-By default the app gets an ad-hoc signature, which changes with every build. macOS then treats the
-new build as a different app, and access can stop working even though its switch still looks on.
-Reset it and allow the app again:
+macOS ties Accessibility access to the app's signature. If you sign with a team, access should
+survive a rebuild. If you use **Sign to Run Locally**, the signature changes with every build, and
+access can stop working even though its switch still looks on. Reset it and allow the app again:
 
 ```sh
 tccutil reset Accessibility com.eduard-co.resize-windows
 ```
 
-To avoid this, sign with a certificate. A free Apple Development certificate from Xcode works:
-
-```sh
-security find-identity -v -p codesigning
-CODESIGN_IDENTITY="Apple Development: …" scripts/build-app.sh
-```
-
 ## Tests
 
-The unit tests run anywhere. One extra test resizes a real TextEdit window; it needs Accessibility
-access for your terminal, so it is off by default:
+Press Command-U in Xcode, or run:
 
 ```sh
-LIVE_WINDOW_TESTS=1 swift test
+xcodebuild test -project "Resize Windows.xcodeproj" -scheme "Resize Windows"
 ```
 
-CI runs all of them on every push.
+One extra test resizes a real TextEdit window. It is off by default, because it needs Accessibility
+access for Resize Windows, which hosts the tests. To include it:
+
+```sh
+TEST_RUNNER_LIVE_WINDOW_TESTS=1 xcodebuild test -project "Resize Windows.xcodeproj" -scheme "Resize Windows"
+```
 
 ## Adding a resolution
 
-Add it to `AspectRatio.resolutions` in `Sources/ResizeWindowsCore/Resolution.swift`, in size order,
-and to the table in the README. The tests check the order and the ratio.
+Add it to `AspectRatio.resolutions` in `Resize Windows/Windows/Resolution.swift`, in size order, and
+to the table in the README. The tests check the order and the ratio.

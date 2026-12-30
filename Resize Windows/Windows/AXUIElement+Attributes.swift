@@ -1,7 +1,7 @@
 import ApplicationServices
 
 /// Typed access to the attributes this app needs.
-extension AXUIElement {
+nonisolated extension AXUIElement {
     func attribute(_ name: String) -> CFTypeRef? {
         var value: CFTypeRef?
         guard AXUIElementCopyAttributeValue(self, name as CFString, &value) == .success else {

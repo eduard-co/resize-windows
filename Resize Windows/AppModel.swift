@@ -1,5 +1,5 @@
+import Combine
 import Foundation
-import ResizeWindowsCore
 
 @MainActor
 final class AppModel: ObservableObject {

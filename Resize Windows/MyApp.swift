@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 @main
-struct ResizeWindowsApp: App {
+struct MyApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var model = AppModel()
 
@@ -27,8 +27,6 @@ struct ResizeWindowsApp: App {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // Needed for `swift run`, where there is no app bundle to declare this.
-        NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
     }
 

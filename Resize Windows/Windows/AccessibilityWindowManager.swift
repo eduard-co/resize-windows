@@ -5,8 +5,8 @@ import ApplicationServices
 ///
 /// Accessibility calls are synchronous messages to the other app, so they run on this actor
 /// instead of the main thread, with a timeout for apps that don't answer.
-public actor AccessibilityWindowManager: WindowManaging {
-    private struct RunningApp: Sendable {
+actor AccessibilityWindowManager: WindowManaging {
+    private nonisolated struct RunningApp: Sendable {
         let processID: pid_t
         let name: String
     }
@@ -17,9 +17,7 @@ public actor AccessibilityWindowManager: WindowManaging {
 
     private var elements: [WindowInfo.ID: AXUIElement] = [:]
 
-    public init() {}
-
-    public func listWindows() async -> [WindowInfo] {
+    func listWindows() async -> [WindowInfo] {
         let apps = await Self.runningApps()
         let displays = await Self.displays()
 
@@ -63,7 +61,7 @@ public actor AccessibilityWindowManager: WindowManaging {
         return windows
     }
 
-    public func resize(_ id: WindowInfo.ID, to size: CGSize) async throws -> CGSize {
+    func resize(_ id: WindowInfo.ID, to size: CGSize) async throws -> CGSize {
         guard let window = elements[id], let current = window.frame else {
             throw WindowError.windowClosed
         }

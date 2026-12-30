@@ -1,10 +1,10 @@
 import AppKit
 import XCTest
 
-@testable import ResizeWindowsCore
+@testable import Resize_Windows
 
-/// Resizes a real TextEdit window. Needs a desktop session and Accessibility access, so it only
-/// runs when asked to: `LIVE_WINDOW_TESTS=1 swift test`.
+/// Resizes a real TextEdit window. Needs a desktop session and Accessibility access for Resize
+/// Windows, so it only runs when LIVE_WINDOW_TESTS is 1. See CONTRIBUTING.md.
 final class LiveWindowTests: XCTestCase {
     func testListsAndResizesARealWindow() async throws {
         try XCTSkipUnless(

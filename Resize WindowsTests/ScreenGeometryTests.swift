@@ -1,6 +1,6 @@
 import XCTest
 
-@testable import ResizeWindowsCore
+@testable import Resize_Windows
 
 final class ScreenGeometryTests: XCTestCase {
     private let main = CGRect(x: 0, y: 25, width: 1440, height: 875)

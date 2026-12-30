@@ -1,13 +1,13 @@
 import CoreGraphics
 
-public enum AspectRatio: String, CaseIterable, Identifiable, Sendable {
+nonisolated enum AspectRatio: String, CaseIterable, Identifiable, Sendable {
     case fourThree = "4:3"
     case sixteenNine = "16:9"
     case sixteenTen = "16:10"
 
-    public var id: String { rawValue }
+    var id: String { rawValue }
 
-    public var value: Double {
+    var value: Double {
         switch self {
         case .fourThree: return 4.0 / 3.0
         case .sixteenNine: return 16.0 / 9.0
@@ -16,7 +16,7 @@ public enum AspectRatio: String, CaseIterable, Identifiable, Sendable {
     }
 
     /// The presets offered for this ratio, smallest first.
-    public var resolutions: [Resolution] {
+    var resolutions: [Resolution] {
         switch self {
         case .fourThree:
             return [
@@ -56,24 +56,24 @@ public enum AspectRatio: String, CaseIterable, Identifiable, Sendable {
 }
 
 /// A window size in points, the unit macOS uses for windows.
-public struct Resolution: Hashable, Identifiable, Sendable {
-    public let width: Int
-    public let height: Int
+nonisolated struct Resolution: Hashable, Identifiable, Sendable {
+    let width: Int
+    let height: Int
 
-    public init(_ width: Int, _ height: Int) {
+    init(_ width: Int, _ height: Int) {
         self.width = width
         self.height = height
     }
 
-    public init(_ size: CGSize) {
+    init(_ size: CGSize) {
         self.init(Int(size.width.rounded()), Int(size.height.rounded()))
     }
 
-    public var id: String { label }
-    public var label: String { "\(width) × \(height)" }
-    public var size: CGSize { CGSize(width: width, height: height) }
+    var id: String { label }
+    var label: String { "\(width) × \(height)" }
+    var size: CGSize { CGSize(width: width, height: height) }
 
-    public func fits(in available: CGSize) -> Bool {
+    func fits(in available: CGSize) -> Bool {
         size.width <= available.width && size.height <= available.height
     }
 }
