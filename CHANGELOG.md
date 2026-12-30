@@ -21,3 +21,4 @@
 - Remember window layouts for each set of displays and restore them when a monitor is connected or
   disconnected. Off by default.
 - Add a Safari extension with a toolbar button that resizes the page instead of the window.
+- Show the whole display in the preview. Its bottom edge was cut off.

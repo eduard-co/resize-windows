@@ -26,6 +26,9 @@ struct DisplayPreview: View {
     /// True for people who asked their Mac to avoid moving things around.
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// How thick the dark frame around the screen is.
+    static let border: CGFloat = 5
+
     /// The whole picture, drawn from back to front.
     var body: some View {
         // "GeometryReader" tells us how much room the picture gets. The lines after its closing
@@ -70,9 +73,13 @@ struct DisplayPreview: View {
             .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: window)
         }
         .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
-        .padding(5)
-        .background(.black.opacity(0.88), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+
+        // The screen itself gets the shape of the real one. This has to come before the dark frame
+        // is added. Otherwise the two together get that shape, and the bottom of the screen is cut
+        // off.
         .aspectRatio(display.frame.width / display.frame.height, contentMode: .fit)
+        .padding(Self.border)
+        .background(.black.opacity(0.88), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .accessibilityHidden(true)
     }
 
