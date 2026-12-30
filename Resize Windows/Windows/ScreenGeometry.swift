@@ -14,9 +14,9 @@ nonisolated enum ScreenGeometry {
     }
 
     /// The display showing most of the window, or the first one if the window is off-screen.
-    static func display(for window: CGRect, in displays: [CGRect]) -> CGRect? {
-        func overlap(_ display: CGRect) -> CGFloat {
-            let shared = display.intersection(window)
+    static func display(for window: CGRect, in displays: [Display]) -> Display? {
+        func overlap(_ display: Display) -> CGFloat {
+            let shared = display.visibleFrame.intersection(window)
             return shared.isNull ? 0 : shared.width * shared.height
         }
         guard var best = displays.first else { return nil }
@@ -24,6 +24,16 @@ nonisolated enum ScreenGeometry {
             best = display
         }
         return best
+    }
+
+    /// Where a window ends up when it gets a new size.
+    static func frame(
+        for size: CGSize, near origin: CGPoint, in display: CGRect, centered: Bool
+    ) -> CGRect {
+        let origin = centered
+            ? centeredOrigin(for: size, in: display)
+            : self.origin(for: size, near: origin, in: display)
+        return CGRect(origin: origin, size: size)
     }
 
     /// Where to put a window of `size` so that it stays as close as possible to `origin` while

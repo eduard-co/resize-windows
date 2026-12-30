@@ -65,8 +65,8 @@ actor AccessibilityWindowManager: WindowManaging {
                     processID: app.processID,
                     appName: app.name,
                     title: title,
-                    size: frame.size,
-                    availableSize: ScreenGeometry.display(for: frame, in: displays)?.size,
+                    frame: frame,
+                    display: ScreenGeometry.display(for: frame, in: displays),
                     isMinimized: element.bool(kAXMinimizedAttribute),
                     isFullScreen: element.bool(Self.fullScreenAttribute),
                     isResizable: element.isSettable(kAXSizeAttribute)
@@ -98,9 +98,9 @@ actor AccessibilityWindowManager: WindowManaging {
         let display = ScreenGeometry.display(for: current, in: await Self.displays())
         func origin(for size: CGSize) -> CGPoint? {
             guard let display else { return nil }
-            return centered
-                ? ScreenGeometry.centeredOrigin(for: size, in: display)
-                : ScreenGeometry.origin(for: size, near: current.origin, in: display)
+            return ScreenGeometry.frame(
+                for: size, near: current.origin, in: display.visibleFrame, centered: centered
+            ).origin
         }
 
         // Move the window to where the new size belongs before resizing it: many apps clamp a
@@ -153,11 +153,14 @@ actor AccessibilityWindowManager: WindowManaging {
     }
 
     @MainActor
-    private static func displays() -> [CGRect] {
+    private static func displays() -> [Display] {
         // The first screen is always the primary one, which defines the coordinate origin.
         guard let primary = NSScreen.screens.first else { return [] }
         return NSScreen.screens.map {
-            ScreenGeometry.flipped($0.visibleFrame, primaryDisplayHeight: primary.frame.height)
+            Display(
+                frame: ScreenGeometry.flipped($0.frame, primaryDisplayHeight: primary.frame.height),
+                visibleFrame: ScreenGeometry.flipped(
+                    $0.visibleFrame, primaryDisplayHeight: primary.frame.height))
         }
     }
 }

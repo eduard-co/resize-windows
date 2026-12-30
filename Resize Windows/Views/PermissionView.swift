@@ -8,7 +8,7 @@ struct PermissionView: View {
     var body: some View {
         VStack(spacing: 20) {
             PlaceholderView(
-                symbol: "lock.shield",
+                preview: .example,
                 title: "Allow Accessibility access",
                 message: """
                     macOS requires it before an app can see and resize other apps' windows. \

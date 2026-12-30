@@ -13,3 +13,5 @@
 - Show the Dock icon only while the window is visible.
 - Add a Resize menu, link Help to the documentation, and remove Dictation and Emoji from Edit.
 - Add Romanian. The app follows the language of the Mac.
+- Redesign the window: a preview of the display, all sizes side by side, and your Mac's accent color.
+- Keep the window at one width and always tall enough to show every size. Drag its edge for more height.

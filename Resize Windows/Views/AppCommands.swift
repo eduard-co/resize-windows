@@ -5,7 +5,6 @@ struct AppCommands: Commands {
     @ObservedObject var model: AppModel
 
     var body: some Commands {
-        SidebarCommands()
         CommandMenu(Self.resizeMenuName) { ResizeMenu(model: model) }
         CommandGroup(replacing: .help) {
             Link("Resize Windows Documentation", destination: Self.repository("#readme"))

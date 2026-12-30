@@ -10,9 +10,11 @@ struct MyApp: App {
         Window("Resize Windows", id: Self.mainWindowID) {
             ContentView()
                 .environmentObject(model)
-                .frame(minWidth: 680, minHeight: 440)
         }
-        .defaultSize(width: 820, height: 560)
+        // The window can only get the sizes that ContentView allows: any height, but one width.
+        .windowResizability(.contentSize)
+        .defaultSize(width: 940, height: 660)
+        .windowToolbarStyle(.unified(showsTitle: false))
         .commands { AppCommands(model: model) }
 
         MenuBarExtra("Resize Windows", systemImage: "macwindow") {
@@ -35,7 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        let windowChanges: [Notification.Name] = [
+        let changes: [Notification.Name] = [
             NSWindow.didBecomeKeyNotification,
             NSWindow.didChangeOcclusionStateNotification,
             NSWindow.didMiniaturizeNotification,
@@ -43,12 +45,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             NSWindow.willCloseNotification,
             NSApplication.didHideNotification,
             NSApplication.didUnhideNotification,
+            NSMenu.didAddItemNotification,
+            NSMenu.didRemoveItemNotification,
         ]
-        for name in windowChanges {
+        for name in changes {
             NotificationCenter.default.addObserver(
-                self, selector: #selector(windowsChanged), name: name, object: nil)
+                self, selector: #selector(updateApp), name: name, object: nil)
         }
-        windowsChanged()
+        updateApp()
         NSApp.activate(ignoringOtherApps: true)
     }
 
@@ -57,8 +61,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// Waits for the current event to finish, because a closing window still counts as visible.
-    @objc private func windowsChanged() {
+    @objc private func updateApp() {
         DispatchQueue.main.async {
+            // macOS always adds a View menu, but this app has nothing to put in it.
+            let menus = NSApp.mainMenu?.items ?? []
+            menus.first { $0.submenu?.items.isEmpty == true }?.isHidden = true
+
             // Stays true while other windows cover it, so the icon doesn't come and go.
             let isVisible = NSApp.contentWindow?.isVisible ?? false
             let policy: NSApplication.ActivationPolicy = isVisible ? .regular : .accessory

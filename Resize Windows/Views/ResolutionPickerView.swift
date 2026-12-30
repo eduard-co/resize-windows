@@ -1,77 +1,308 @@
+// The right side of the window: everything you see after picking a window from the list.
+//
+// How to read this file:
+// - A "view" is one piece of the screen, such as a text, a button or a whole page.
+// - Big views are built by putting smaller views inside each other, like nested boxes.
+// - "VStack" stacks things from top to bottom. "HStack" puts them side by side.
+// - The lines that start with a dot, such as ".padding(12)", change the view above them.
+
+// SwiftUI is Apple's toolkit for drawing windows, buttons and text.
 import SwiftUI
 
+/// The whole right side: the preview, the current size, the custom size and the list of sizes.
 struct ResolutionPickerView: View {
+    /// The app's shared memory: which windows are open, which one is selected, and so on.
     @EnvironmentObject private var model: AppModel
+
+    /// The window the person picked. This view shows sizes for it.
     let window: WindowInfo
 
-    private let columns = [GridItem(.adaptive(minimum: 130), spacing: 10)]
+    /// The size under the pointer, shown in the preview.
+    /// "@State" is a note this view keeps for itself. When the note changes, the view redraws.
+    /// The "?" means it can be empty, which it is when the pointer isn't over a size.
+    @State private var hovered: Resolution?
 
+    /// The same for people who use the keyboard.
+    @FocusState private var focused: Resolution?
+
+    /// "body" is what this view looks like. Every view has one.
     var body: some View {
+        // Nothing here scrolls, so that every size is always visible. ContentView.swift makes sure
+        // the window never gets too small for that. The "onChange" at the end forgets which size
+        // the pointer was over when another window is picked.
         VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    header
-                    if let blocker {
-                        Label(blocker, systemImage: "exclamationmark.triangle")
-                            .foregroundStyle(.secondary)
-                    }
-                    CustomResolutionView(window: window, isBlocked: blocker != nil)
-                    ForEach(AspectRatio.allCases) { ratio in
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text(ratio.rawValue).font(.headline)
-                            LazyVGrid(columns: columns, alignment: .leading, spacing: 10) {
-                                ForEach(ratio.resolutions) { resolutionButton($0) }
-                            }
-                        }
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(spacing: 24) {
+                    // The little picture of the screen.
+                    DisplayPreview(
+                        display: window.display ?? .main,
+                        window: window.frame,
+                        target: target,
+                        isFullScreen: window.isFullScreen
+                    )
+                    .frame(width: 300, height: 195)
+
+                    // The text and the custom size, to the right of the picture.
+                    details
+                }
+
+                // The three columns of sizes, below the picture.
+                sizes
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 12)
+
+            // Empty space that pushes the last line to the bottom.
+            Spacer(minLength: 12)
+
+            footer
+        }
+        .onChange(of: window.id) { _ in hovered = nil }
+    }
+
+    /// The current size in big text, and under it either the custom size or an explanation of why
+    /// this window can't be resized.
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            // VoiceOver, which reads the screen aloud, reads these two texts as one. That is what
+            // "accessibilityElement" does.
+            VStack(alignment: .leading, spacing: 2) {
+                Text(window.isFullScreen ? "Current state" : "Current size")
+                    .foregroundStyle(.secondary)
+
+                Group {
+                    if window.isFullScreen {
+                        Text("Full screen")
+                    } else {
+                        Text(Resolution(window.size).label).monospacedDigit()
                     }
                 }
-                .padding(20)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .font(.system(size: 28, weight: .semibold))
+                .lineLimit(1)
             }
-            if let status = model.status {
-                Divider()
-                StatusView(status: status)
-                    .padding(12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+
+            // A "blocker" is a reason why the window can't be resized. Most windows have none.
+            // "fixedSize" gives the text as many lines as it needs, so that it is never cut off.
+            if let blocker = window.resizeBlocker {
+                Label {
+                    if blocker == .fullScreen {
+                        Text("Leave full screen first, then pick a size.")
+                    } else {
+                        Text(blocker.localizedDescription)
+                    }
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(12)
+                .background(
+                    .orange.opacity(0.14), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            } else {
+                CustomResolutionView(window: window, hovered: $hovered)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var header: some View {
-        HStack(spacing: 12) {
-            AppIcon(processID: window.processID)
-                .frame(width: 44, height: 44)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(window.displayTitle)
-                    .font(.title3.weight(.semibold))
-                    .lineLimit(2)
-                Text("\(window.appName) · currently \(Resolution(window.size).label)")
-                    .foregroundStyle(.secondary)
+    /// The three columns: 4:3, 16:9 and 16:10.
+    private var sizes: some View {
+        // The lines after the closing brace make the columns as tall as the longest one, instead of
+        // filling the window. If the window can't be resized, they also turn the buttons off and
+        // make them look faded.
+        HStack(alignment: .top, spacing: 10) {
+            // "ForEach" repeats what is inside it, here once for every column.
+            ForEach(AspectRatio.allCases) { ratio in
+                VStack(alignment: .leading, spacing: 0) {
+                    // The top of the column: a small rectangle with that shape, and its name.
+                    HStack(spacing: 7) {
+                        RoundedRectangle(cornerRadius: 2)
+                            .strokeBorder(.secondary, lineWidth: 1.3)
+                            .frame(width: 16, height: 16 / ratio.value)
+                            .accessibilityHidden(true)
+
+                        Text(ratio.rawValue).font(.headline).accessibilityAddTraits(.isHeader)
+                    }
+                    .padding(.horizontal, 8)
+                    .frame(height: 30)
+
+                    // One button for every size in the column.
+                    ForEach(ratio.resolutions) { sizeButton($0) }
+                }
+                .padding(6)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .background(
+                    .primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
+        .disabled(window.resizeBlocker != nil)
+        .opacity(window.resizeBlocker == nil ? 1 : 0.5)
     }
 
-    private var blocker: String? { window.resizeBlocker?.errorDescription }
+    /// Makes one button, such as "1280 × 720". A "func" is a recipe: give it a size, get a button.
+    private func sizeButton(_ resolution: Resolution) -> some View {
+        let isCurrent = !window.isFullScreen && Resolution(window.size) == resolution
+        let isTooBig = window.isLargerThanScreen(resolution)
 
-    private func resolutionButton(_ resolution: Resolution) -> some View {
-        let isCurrent = Resolution(window.size) == resolution
+        // The first part of a button is what happens on a click. The second part is how it looks.
+        // After that:
+        // - "onHover" runs when the pointer moves onto the button and again when it leaves.
+        // - "help" is the small tip that appears when the pointer rests on the button.
+        // - The three "accessibility" lines tell VoiceOver what to say.
         return Button {
-            Task { await model.resizeSelectedWindow(to: resolution) }
+            // Not disabled instead, because that would dim it like a size that can't be used.
+            if !isCurrent { Task { await model.resizeSelectedWindow(to: resolution) } }
         } label: {
-            VStack(spacing: 2) {
-                Text(resolution.label).monospacedDigit()
-                Text(window.note(for: resolution) ?? " ")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+            HStack {
+                Text(resolution.label)
+                    .monospacedDigit()
+                    .fontWeight(isCurrent ? .semibold : .regular)
+                    .foregroundStyle(isTooBig ? .secondary : .primary)
+
+                Spacer(minLength: 4)
+
+                // At the end of the line: a checkmark for the current size, arrows for a size that
+                // is too big.
+                if isCurrent {
+                    Image(systemName: "checkmark")
+                        .fontWeight(.semibold)
+                        .foregroundStyle(Color.accentColor)
+                } else if isTooBig {
+                    TooBigSymbol()
+                }
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 4)
         }
-        .disabled(blocker != nil || isCurrent || model.isResizing)
+        .buttonStyle(SizeButtonStyle(isHighlighted: previewed == resolution && !isCurrent))
+        .focused($focused, equals: resolution)
+        .onHover { isInside in
+            if isInside { hovered = resolution } else if hovered == resolution { hovered = nil }
+        }
         .help(
-            window.isLargerThanScreen(resolution)
+            isTooBig
                 ? String(localized: "macOS or the app may limit the window to the size of the screen")
                 : "")
+        .accessibilityLabel(resolution.label)
+        .accessibilityValue(window.note(for: resolution) ?? "")
+        .accessibilityAddTraits(isCurrent ? .isSelected : [])
+    }
+
+    /// The size to show in the picture. "??" means: use the first one, or the second if that is
+    /// empty.
+    private var previewed: Resolution? { hovered ?? focused }
+
+    /// Works out where the window would end up. A "CGRect" is a rectangle: a position and a size.
+    /// "nil" means nothing, so in that case the picture shows only the window as it is now.
+    private var target: CGRect? {
+        guard window.resizeBlocker == nil, let previewed, previewed != Resolution(window.size),
+            let display = window.display
+        else { return nil }
+
+        return ScreenGeometry.frame(
+            for: previewed.size, near: window.frame.origin, in: display.visibleFrame,
+            centered: model.centersWindows)
+    }
+
+    /// The bottom line: what just happened, or a hint, and what the arrows mean.
+    private var footer: some View {
+        // Always tall enough for two lines of text, so that a long message doesn't move anything.
+        HStack(spacing: 16) {
+            if let status = model.status {
+                StatusView(status: status).lineLimit(2)
+            } else if window.resizeBlocker == nil {
+                Text("Click a size to resize the window").foregroundStyle(.secondary)
+            }
+
+            Spacer(minLength: 0)
+
+            HStack(spacing: 5) {
+                TooBigSymbol()
+                Text("Larger than this display").foregroundStyle(.secondary)
+            }
+            .fixedSize()
+        }
+        .font(.callout)
+        .frame(height: 32)
+        .padding(.horizontal, 24)
+        .padding(.bottom, 12)
+    }
+}
+
+/// The selected window's icon and name at the very top. When no window is selected its place stays
+/// empty, because the top of our own window would get smaller without it.
+struct TitleToolbar: ToolbarContent {
+    let window: WindowInfo?
+
+    var body: some ToolbarContent {
+        // Newer versions of macOS need one extra instruction.
+        if #available(macOS 26.0, *) {
+            // It is a title, not a control, so it gets no glass behind it. Without the glass it also
+            // loses its margin, so add one that lines the icon up with the picture below.
+            ToolbarItem(placement: .navigation) {
+                title.padding(.leading, 18)
+            }
+            .sharedBackgroundVisibility(.hidden)
+        } else {
+            ToolbarItem(placement: .navigation) { title }
+        }
+    }
+
+    @ViewBuilder private var title: some View {
+        if let window {
+            WindowTitle(window: window)
+        } else {
+            Color.clear.frame(width: 28, height: 28).accessibilityHidden(true)
+        }
+    }
+}
+
+/// The icon, title and app name at the top.
+private struct WindowTitle: View {
+    let window: WindowInfo
+
+    var body: some View {
+        HStack(spacing: 10) {
+            AppIcon(processID: window.processID).frame(width: 28, height: 28)
+
+            // Long titles stay on one line and get "…" in the middle.
+            VStack(alignment: .leading, spacing: 0) {
+                Text(window.displayTitle).font(.headline).truncationMode(.middle)
+                Text(window.appName).font(.caption).foregroundStyle(.secondary)
+            }
+            .lineLimit(1)
+        }
+        .frame(maxWidth: 420, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The small arrows that mark a size as larger than the display.
+private struct TooBigSymbol: View {
+    var body: some View {
+        Image(systemName: "arrow.up.left.and.arrow.down.right")
+            .imageScale(.small)
+            .foregroundStyle(.secondary)
+            .accessibilityHidden(true)
+    }
+}
+
+/// How a size button looks: plain, tinted under the pointer, and darker while it is clicked.
+private struct SizeButtonStyle: ButtonStyle {
+    let isHighlighted: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        // How strong the color is, from 0 (invisible) to 1 (solid).
+        let strength = configuration.isPressed ? 0.35 : isHighlighted ? 0.2 : 0
+
+        // The accent color is the one chosen in System Settings. "contentShape" makes the whole
+        // line clickable, not only the text.
+        return configuration.label
+            .padding(.horizontal, 8)
+            .frame(height: 28)
+            .background(
+                Color.accentColor.opacity(strength),
+                in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .contentShape(Rectangle())
     }
 }
 
@@ -89,24 +320,39 @@ extension WindowInfo {
     }
 }
 
+/// The two boxes where you type your own width and height, and the button beside them.
 private struct CustomResolutionView: View {
     @EnvironmentObject private var model: AppModel
-    let window: WindowInfo
-    let isBlocked: Bool
 
-    // Text rather than numbers, so that the button sees what is typed before the field commits it.
+    /// The window that gets the typed size.
+    let window: WindowInfo
+
+    /// A "binding" is a note shared with the view around this one, so both can read and change it.
+    @Binding var hovered: Resolution?
+
+    /// The typed width and height. They are kept as text rather than numbers, so that the button
+    /// notices every letter right away.
+    /// "@AppStorage" saves them on the Mac, so they are still there the next time the app opens.
     @AppStorage("customWidth") private var width = ""
     @AppStorage("customHeight") private var height = ""
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Custom").font(.headline)
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Custom size").foregroundStyle(.secondary)
+
             HStack(spacing: 8) {
                 field("Width", text: $width)
-                Text(verbatim: "×").foregroundStyle(.secondary).accessibilityHidden(true)
+                Text(verbatim: "×").fixedSize().foregroundStyle(.secondary).accessibilityHidden(true)
                 field("Height", text: $height)
-                Button("Resize", action: resize).disabled(!canResize)
+
+                Button("Resize", action: resize)
+                    .disabled(!canResize)
+                    .fixedSize()
+                    .onHover { isInside in
+                        if isInside { hovered = resolution } else { hovered = nil }
+                    }
             }
+
             // Always takes up a line, so that the sizes below don't move while the user types.
             Text(hint.isEmpty ? " " : hint)
                 .font(.caption)
@@ -115,51 +361,66 @@ private struct CustomResolutionView: View {
         }
     }
 
+    /// The typed text as a size, or nothing if it isn't one.
     private var resolution: Resolution? { Resolution(width: width, height: height) }
 
+    /// "Bool" is a yes or no. This one decides whether the Resize button can be clicked.
     private var canResize: Bool {
         guard let resolution else { return false }
-        return !isBlocked && !model.isResizing && resolution != Resolution(window.size)
+        return !model.isResizing && resolution != Resolution(window.size)
     }
 
+    /// The small text under the boxes that says what is wrong or special about the typed size.
     private var hint: String {
         guard let resolution else {
             let isIncomplete = width.isEmpty || height.isEmpty
             let allowed = Resolution.allowed
+
             return isIncomplete
                 ? ""
                 : String(localized: """
                     Use whole numbers from \(String(allowed.lowerBound)) to \(String(allowed.upperBound))
                     """)
         }
+
         return window.note(for: resolution) ?? ""
     }
 
+    /// Makes one of the two boxes. Pressing Return in it does the same as the button.
     private func field(_ title: LocalizedStringKey, text: Binding<String>) -> some View {
         TextField(title, text: text)
             .textFieldStyle(.roundedBorder)
             .monospacedDigit()
-            .frame(width: 80)
+            .frame(width: 64)
             .onSubmit(resize)
     }
 
+    /// Asks the app to resize the window. "guard" stops here if something isn't right.
+    /// "Task" and "await" let the app keep working while the other app changes its window.
     private func resize() {
         guard canResize, let resolution else { return }
         Task { await model.resizeSelectedWindow(to: resolution) }
     }
 }
 
+/// Says how the last resize went, with a green, orange or red symbol.
 struct StatusView: View {
     let status: AppModel.Status
 
     var body: some View {
         switch status {
-        case .success(let text):
-            Label(text, systemImage: "checkmark.circle.fill").foregroundStyle(.green)
-        case .warning(let text):
-            Label(text, systemImage: "exclamationmark.circle.fill").foregroundStyle(.orange)
-        case .failure(let text):
-            Label(text, systemImage: "xmark.octagon.fill").foregroundStyle(.red)
+        case .success(let text): label(text, symbol: "checkmark.circle.fill", color: .green)
+        case .warning(let text): label(text, symbol: "exclamationmark.circle.fill", color: .orange)
+        case .failure(let text): label(text, symbol: "xmark.octagon.fill", color: .red)
+        }
+    }
+
+    /// Only the symbol is colored, because colored text this small is hard to read.
+    private func label(_ text: String, symbol: String, color: Color) -> some View {
+        Label {
+            Text(text)
+        } icon: {
+            Image(systemName: symbol).foregroundStyle(color)
         }
     }
 }

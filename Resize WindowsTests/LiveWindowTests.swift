@@ -49,7 +49,8 @@ final class LiveWindowTests: XCTestCase {
             let frame = try XCTUnwrap(
                 Self.frame(ofWindowSized: target, processID: textEdit.processIdentifier),
                 "TextEdit's window is not on screen at \(target)")
-            let display = try XCTUnwrap(ScreenGeometry.display(for: frame, in: displays))
+            let display = try XCTUnwrap(
+                ScreenGeometry.display(for: frame, in: displays)?.visibleFrame)
             XCTAssertEqual(frame.midX, display.midX, accuracy: 2, "Not centered at \(target)")
             XCTAssertEqual(frame.midY, display.midY, accuracy: 2, "Not centered at \(target)")
         }
@@ -67,10 +68,13 @@ final class LiveWindowTests: XCTestCase {
     }
 
     @MainActor
-    private static func displays() -> [CGRect] {
+    private static func displays() -> [Display] {
         guard let primary = NSScreen.screens.first else { return [] }
         return NSScreen.screens.map {
-            ScreenGeometry.flipped($0.visibleFrame, primaryDisplayHeight: primary.frame.height)
+            Display(
+                frame: ScreenGeometry.flipped($0.frame, primaryDisplayHeight: primary.frame.height),
+                visibleFrame: ScreenGeometry.flipped(
+                    $0.visibleFrame, primaryDisplayHeight: primary.frame.height))
         }
     }
 }

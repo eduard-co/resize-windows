@@ -1,22 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@ · currently %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ · currently %2$@"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · acum %2$@"
-          }
-        }
-      }
-    },
     "%@ (larger than screen)" : {
       "localizations" : {
         "ro" : {
@@ -73,6 +57,26 @@
         }
       }
     },
+    "Choose a window" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alegeți o fereastră"
+          }
+        }
+      }
+    },
+    "Click a size to resize the window" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faceți clic pe o dimensiune pentru a redimensiona fereastra"
+          }
+        }
+      }
+    },
     "Current size" : {
       "localizations" : {
         "ro" : {
@@ -83,12 +87,22 @@
         }
       }
     },
-    "Custom" : {
+    "Current state" : {
       "localizations" : {
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Personalizat"
+            "value" : "Stare actuală"
+          }
+        }
+      }
+    },
+    "Custom size" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dimensiune personalizată"
           }
         }
       }
@@ -133,6 +147,26 @@
         }
       }
     },
+    "Larger than this display" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depășește acest ecran"
+          }
+        }
+      }
+    },
+    "Leave full screen first, then pick a size." : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ieșiți mai întâi din modul pe tot ecranul, apoi alegeți o dimensiune."
+          }
+        }
+      }
+    },
     "macOS or the app may limit the window to the size of the screen" : {
       "localizations" : {
         "ro" : {
@@ -173,16 +207,6 @@
         }
       }
     },
-    "No window selected" : {
-      "localizations" : {
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nicio fereastră selectată"
-          }
-        }
-      }
-    },
     "Open a window in another app and it will show up here." : {
       "localizations" : {
         "ro" : {
@@ -213,12 +237,22 @@
         }
       }
     },
-    "Pick a window from the list to see the sizes you can give it." : {
+    "Open windows" : {
       "localizations" : {
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alegeți o fereastră din listă ca să vedeți ce dimensiuni îi puteți da."
+            "value" : "Ferestre deschise"
+          }
+        }
+      }
+    },
+    "Pick one from the list to see the sizes you can give it." : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alegeți una din listă ca să vedeți ce dimensiuni îi puteți da."
           }
         }
       }

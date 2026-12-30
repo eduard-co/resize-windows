@@ -1,6 +1,12 @@
 import CoreGraphics
 import Foundation
 
+nonisolated struct Display: Hashable, Sendable {
+    let frame: CGRect
+    /// The part left over by the menu bar and Dock.
+    let visibleFrame: CGRect
+}
+
 /// A snapshot of a window belonging to another app.
 nonisolated struct WindowInfo: Identifiable, Hashable, Sendable {
     /// Stays the same between scans for as long as the window exists.
@@ -8,15 +14,17 @@ nonisolated struct WindowInfo: Identifiable, Hashable, Sendable {
     let processID: pid_t
     let appName: String
     let title: String
-    let size: CGSize
-    /// The space available on the window's display, without the menu bar and Dock.
-    let availableSize: CGSize?
+    /// In the coordinates `ScreenGeometry` describes, like the display.
+    let frame: CGRect
+    let display: Display?
     let isMinimized: Bool
     let isFullScreen: Bool
     let isResizable: Bool
 
+    var size: CGSize { frame.size }
+
     func isLargerThanScreen(_ resolution: Resolution) -> Bool {
-        availableSize.map { !resolution.fits(in: $0) } ?? false
+        display.map { !resolution.fits(in: $0.visibleFrame.size) } ?? false
     }
 
     /// Why the window can't be resized, if it can't.
