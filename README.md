@@ -1,0 +1,63 @@
+# Resize Windows
+
+A small Mac app that gives any open window an exact size. Pick a window from the list, pick a
+resolution, and the window is resized. Useful for screenshots, screen recordings and checking
+layouts.
+
+> Early version. The window list and resizing are in place; a menu bar entry comes next.
+
+## What it does
+
+- Lists the open windows of every app that appears in the Dock, with their current size.
+- Offers common resolutions in three aspect ratios:
+
+  | Ratio | Sizes |
+  | --- | --- |
+  | 4:3 | 640 × 480, 800 × 600, 1024 × 768, 1152 × 864, 1280 × 960, 1400 × 1050, 1600 × 1200, 2048 × 1536 |
+  | 16:9 | 960 × 540, 1024 × 576, 1280 × 720, 1366 × 768, 1600 × 900, 1920 × 1080, 2560 × 1440, 3840 × 2160 |
+  | 16:10 | 1024 × 640, 1280 × 800, 1440 × 900, 1680 × 1050, 1920 × 1200, 2560 × 1600, 2880 × 1800 |
+
+- Keeps the resized window on its display, and marks the sizes that are larger than the screen.
+- Tells you the size the window really got, because apps can enforce their own limits.
+
+## Install
+
+There is no download yet, so build it from source. You need macOS 13 or later and Xcode 15 or
+later.
+
+```sh
+git clone https://github.com/eduard-co/resize-windows.git
+cd resize-windows
+scripts/build-app.sh
+open "build/Resize Windows.app"
+```
+
+### Accessibility access
+
+macOS only lets an app see and resize other apps' windows once you allow it. On first launch, click
+**Open System Settings** and turn on **Resize Windows** under Privacy & Security > Accessibility.
+The app notices the change by itself.
+
+The app makes no network requests and stores nothing.
+
+## Good to know
+
+- **Sizes are in points**, the unit macOS uses for windows. On a Retina display, a 1280 × 720 window
+  is 2560 × 1440 pixels in a screenshot.
+- **Windows on other Spaces** are usually missing from the list, because macOS doesn't report them.
+  Switch to that Space and refresh.
+- **Full-screen windows** can't be resized until they leave full screen.
+- **Some windows end up at a different size** than you asked for. Apps set their own minimum and
+  maximum, and terminals often snap to whole characters.
+
+## Roadmap
+
+- [x] List open windows and resize one to a preset
+- [ ] Menu bar entry
+- [ ] App icon
+- [ ] Signed and notarized download
+
+## Development
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for building and testing, and
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the code is organized.
