@@ -47,7 +47,9 @@ final class AppModel: ObservableObject {
     /// Keeps the list up to date until cancelled. Pauses while nobody can see it.
     func watchWindows() async {
         while !Task.isCancelled {
-            if NSApp.occlusionState.contains(.visible), !isResizing { await refresh() }
+            // Not `NSApp.occlusionState`, which also counts the menu bar icon.
+            let isVisible = NSApp.contentWindow?.occlusionState.contains(.visible) ?? false
+            if isVisible, !isResizing { await refresh() }
             try? await Task.sleep(nanoseconds: 1_000_000_000)
         }
     }

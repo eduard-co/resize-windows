@@ -9,3 +9,5 @@
 - Keep the window list up to date automatically, without a refresh button.
 - Add a Liquid Glass app icon.
 - Resize to a custom width and height.
+- Stay in the menu bar when the window is closed, with a menu to reopen it or quit.
+- Show the Dock icon only while the window is visible.

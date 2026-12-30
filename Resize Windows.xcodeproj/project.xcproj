@@ -60,8 +60,7 @@
         "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
         "SWIFT_VERSION": "5.0",
       },
-    },
-    {
+    }, {
       "name": "Resize WindowsTests",
       "id": "000000000000000200000000",
       "product": "Products/Resize WindowsTests.xctest",

@@ -6,7 +6,7 @@ A small Mac app that gives any open window an exact size. Pick a window from the
 resolution, and the window is resized. Useful for screenshots, screen recordings and checking
 layouts.
 
-> Early version. The window list and resizing are in place; a menu bar entry comes next.
+> Early version. The window list, resizing and a basic menu bar entry are in place.
 
 ## What it does
 
@@ -24,6 +24,8 @@ layouts.
 - Centers the window on its display as it resizes. Turn this off with the checkbox under the list,
   and the window stays as close as possible to where it was.
 - Keeps the resized window on its display, and marks the sizes that are larger than the screen.
+- Stays in the menu bar when you close its window, and shows a Dock icon only while the window is
+  visible. Reopen the window or quit from the menu bar icon.
 - Tells you the size the window really got, because apps can enforce their own limits.
 
 ## Install
@@ -56,7 +58,8 @@ The app makes no network requests and stores nothing.
 ## Roadmap
 
 - [x] List open windows and resize one to a preset
-- [ ] Menu bar entry
+- [x] Menu bar entry to open and quit the app
+- [ ] Resize from the menu bar
 - [x] App icon
 - [ ] Signed and notarized download
 

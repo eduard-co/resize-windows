@@ -2,7 +2,7 @@
 
 ```
 Resize Windows/
-  MyApp.swift         The app and its main window.
+  MyApp.swift         The app, its main window, menu bar entry and Dock icon.
   AppModel.swift      State shared by the views.
   ContentView.swift   Switches between the permission screen and the window list.
   Views/              The other SwiftUI views.
@@ -19,7 +19,7 @@ Resize WindowsTests/  Unit tests, hosted by the app.
 3. Choosing a size calls `AppModel.resizeSelectedWindow(to:)`, which reports the resulting size.
 
 `AppModel` depends on the `WindowManaging` protocol, so the UI doesn't know about the Accessibility
-API. The menu bar entry can share the same `AppModel`.
+API. The menu bar entry can share the same `AppModel` once it offers more than Open and Quit.
 
 ## Decisions
 
