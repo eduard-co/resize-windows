@@ -57,7 +57,7 @@ struct ResolutionPickerView: View {
 
             footer
         }
-        .onChange(of: window.id) { _ in hovered = nil }
+        .onChange(of: window.id) { hovered = nil }
     }
 
     /// The current size in big text, and under it either the custom size or an explanation of why
@@ -215,17 +215,12 @@ struct TitleToolbar: ToolbarContent {
 
     /// What goes into the bar at the top.
     var body: some ToolbarContent {
-        // Newer versions of macOS need one extra instruction.
-        if #available(macOS 26.0, *) {
-            // It is a title, not a control, so it gets no glass behind it. Without the glass it also
-            // loses its margin, so add one that lines the icon up with the picture below.
-            ToolbarItem(placement: .navigation) {
-                title.padding(.leading, 18)
-            }
-            .sharedBackgroundVisibility(.hidden)
-        } else {
-            ToolbarItem(placement: .navigation) { title }
+        // It is a title, not a control, so it gets no glass behind it. Without the glass it also
+        // loses its margin, so add one that lines the icon up with the picture below.
+        ToolbarItem(placement: .navigation) {
+            title.padding(.leading, 18)
         }
+        .sharedBackgroundVisibility(.hidden)
     }
 
     /// The window's icon and name, or an empty space of the same height.

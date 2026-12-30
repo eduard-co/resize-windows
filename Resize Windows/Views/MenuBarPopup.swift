@@ -160,16 +160,8 @@ private struct PopupBackground: ViewModifier {
 
     /// Gets the view and gives it back with the glass behind it.
     func body(content: Content) -> some View {
-        if #available(macOS 26.0, *) {
-            // Apple's own Liquid Glass, with its own edge and shadow.
-            content.glassEffect(.regular, in: shape)
-        } else {
-            // Older versions of macOS have no Liquid Glass, so use a blurred background.
-            content
-                .background(.regularMaterial, in: shape)
-                .overlay(shape.strokeBorder(.primary.opacity(0.12)))
-                .background(shape.fill(.black.opacity(0.2)).blur(radius: 14).offset(y: 8))
-        }
+        // Apple's own Liquid Glass, with its own edge and shadow.
+        content.glassEffect(.regular, in: shape)
     }
 }
 

@@ -46,8 +46,8 @@ struct WindowListView: View {
         }
         .listStyle(.sidebar)
         .onAppear { selection = model.selection }
-        .onChange(of: selection) { model.selection = $0 }
-        .onChange(of: model.selection) { selection = $0 }
+        .onChange(of: selection) { model.selection = selection }
+        .onChange(of: model.selection) { selection = model.selection }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 0) {
                 Divider()

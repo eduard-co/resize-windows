@@ -131,14 +131,10 @@ struct PlaceholderView: View {
 /// An "extension" adds something new to code that already exists, here to every view.
 extension View {
     /// Keeps the list on the left from being hidden, because the window's width depends on it.
-    @ViewBuilder fileprivate func alwaysVisibleSidebar() -> some View {
-        // macOS adds a button that hides the list. Older versions of macOS can't remove it, but
-        // "SidebarLock" makes sure that it does nothing there.
-        if #available(macOS 14.0, *) {
-            background(SidebarLock()).toolbar(removing: .sidebarToggle)
-        } else {
-            background(SidebarLock())
-        }
+    fileprivate func alwaysVisibleSidebar() -> some View {
+        // macOS adds a button that hides the list, so take that away. "SidebarLock" stops the other
+        // ways to hide it.
+        background(SidebarLock()).toolbar(removing: .sidebarToggle)
     }
 }
 

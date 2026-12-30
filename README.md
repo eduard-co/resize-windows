@@ -42,7 +42,7 @@ layouts.
 ## Install
 
 There is no download yet, so build it from source. You need Xcode 27 or later. The app itself runs
-on macOS 13 or later.
+on macOS 26 or later.
 
 1. Clone this repository and open `Resize Windows.xcodeproj` in Xcode.
 2. Select the **Resize Windows** target and choose your own team under **Signing & Capabilities**.
@@ -59,8 +59,7 @@ The app makes no network requests and stores nothing.
 ### Safari button
 
 The app comes with a Safari extension. Its toolbar button resizes the page instead of the window: it
-makes the window larger than the size you pick by exactly the space Safari's own bars take. It needs
-Safari 18.4 or later.
+makes the window larger than the size you pick by exactly the space Safari's own bars take.
 
 1. Open Resize Windows once.
 2. In Safari, turn on **Resize Windows** under Safari > Settings > Extensions.
