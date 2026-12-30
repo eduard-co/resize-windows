@@ -18,6 +18,16 @@ struct WindowListView: View {
                 .padding()
             }
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: 0) {
+                Divider()
+                Toggle("Center windows when resizing", isOn: $model.centersWindows)
+                    .toggleStyle(.checkbox)
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .background(.bar)
+        }
         .toolbar {
             Button {
                 Task { await model.refresh() }

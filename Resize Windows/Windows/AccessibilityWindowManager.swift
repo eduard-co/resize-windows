@@ -61,7 +61,7 @@ actor AccessibilityWindowManager: WindowManaging {
         return windows
     }
 
-    func resize(_ id: WindowInfo.ID, to size: CGSize) async throws -> CGSize {
+    func resize(_ id: WindowInfo.ID, to size: CGSize, centered: Bool) async throws -> CGSize {
         guard let window = elements[id], let current = window.frame else {
             throw WindowError.windowClosed
         }
@@ -72,21 +72,29 @@ actor AccessibilityWindowManager: WindowManaging {
             _ = window.setMinimized(false)
         }
 
-        // Make room first: many apps clamp a resize to the space right of and below the window.
         let display = ScreenGeometry.display(for: current, in: await Self.displays())
-        if let display {
-            _ = window.setPosition(
-                ScreenGeometry.origin(for: size, near: current.origin, in: display))
+        func origin(for size: CGSize) -> CGPoint? {
+            guard let display else { return nil }
+            return centered
+                ? ScreenGeometry.centeredOrigin(for: size, in: display)
+                : ScreenGeometry.origin(for: size, near: current.origin, in: display)
         }
 
-        let result = window.setSize(size)
-        guard result == .success else { throw WindowError.refused(code: result.rawValue) }
+        // Move the window to where the new size belongs before resizing it: many apps clamp a
+        // resize to the space right of and below the window. The second attempt is for apps that
+        // were still moving when the first resize arrived.
+        var final = current
+        for _ in 0..<2 {
+            if let origin = origin(for: size) { _ = window.setPosition(origin) }
+            let result = window.setSize(size)
+            guard result == .success else { throw WindowError.refused(code: result.rawValue) }
+            final = try await settledFrame(of: window, target: size)
+            if Resolution(final.size) == Resolution(size) { break }
+        }
 
-        let final = try await settledFrame(of: window, target: size)
-        // The app may have picked another size, so make sure that one is fully visible too.
-        if let display {
-            let origin = ScreenGeometry.origin(for: final.size, near: current.origin, in: display)
-            if origin != final.origin { _ = window.setPosition(origin) }
+        // The app may have picked another size or moved, so place the window again.
+        if let origin = origin(for: final.size), origin != final.origin {
+            _ = window.setPosition(origin)
         }
         return final.size
     }

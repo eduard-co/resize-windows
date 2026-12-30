@@ -16,10 +16,15 @@ final class LiveWindowTests: XCTestCase {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent(title)
         try "Resize me".write(to: file, atomically: true, encoding: .utf8)
         defer { try? FileManager.default.removeItem(at: file) }
-        _ = try await NSWorkspace.shared.open(
+        let textEditID = "com.apple.TextEdit"
+        let wasRunning = !NSRunningApplication.runningApplications(
+            withBundleIdentifier: textEditID).isEmpty
+        let textEdit = try await NSWorkspace.shared.open(
             [file],
             withApplicationAt: URL(fileURLWithPath: "/System/Applications/TextEdit.app"),
             configuration: NSWorkspace.OpenConfiguration())
+
+        defer { if !wasRunning { textEdit.terminate() } }
 
         let manager = AccessibilityWindowManager()
         var window: WindowInfo?
@@ -31,7 +36,7 @@ final class LiveWindowTests: XCTestCase {
         XCTAssertTrue(found.isResizable)
 
         for target in [CGSize(width: 800, height: 600), CGSize(width: 640, height: 480)] {
-            let actual = try await manager.resize(found.id, to: target)
+            let actual = try await manager.resize(found.id, to: target, centered: true)
             XCTAssertEqual(actual, target)
             let rescanned = await manager.listWindows().first { $0.id == found.id }
             XCTAssertEqual(rescanned?.size, target, "The id should survive a new scan")

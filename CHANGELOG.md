@@ -5,3 +5,4 @@
 - List the open windows of other apps.
 - Resize a window to a preset in 4:3, 16:9 or 16:10.
 - Guide the user through granting Accessibility access.
+- Center windows when resizing, with a checkbox to turn it off.

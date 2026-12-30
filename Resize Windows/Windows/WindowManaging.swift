@@ -43,5 +43,6 @@ nonisolated protocol WindowManaging: Sendable {
 
     /// Resizes a window and returns the size it ended up with, which can differ from the
     /// requested one because apps enforce their own minimum, maximum and step sizes.
-    func resize(_ id: WindowInfo.ID, to size: CGSize) async throws -> CGSize
+    /// With `centered`, the window also ends up in the middle of its display.
+    func resize(_ id: WindowInfo.ID, to size: CGSize, centered: Bool) async throws -> CGSize
 }

@@ -39,6 +39,18 @@ final class ScreenGeometryTests: XCTestCase {
             CGPoint(x: 160, y: 180))
     }
 
+    func testCenteredOriginUsesTheMiddleOfTheDisplay() {
+        XCTAssertEqual(
+            ScreenGeometry.centeredOrigin(for: CGSize(width: 1280, height: 720), in: right),
+            CGPoint(x: 1760, y: 180))
+    }
+
+    func testCenteredOriginKeepsAnOversizedWindowReachable() {
+        XCTAssertEqual(
+            ScreenGeometry.centeredOrigin(for: CGSize(width: 2560, height: 1440), in: main),
+            CGPoint(x: 0, y: 25))
+    }
+
     func testOversizedWindowIsPinnedToTheTopLeft() {
         XCTAssertEqual(
             ScreenGeometry.origin(

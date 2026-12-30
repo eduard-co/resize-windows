@@ -35,4 +35,13 @@ nonisolated enum ScreenGeometry {
             y: max(display.minY, min(origin.y, display.maxY - size.height))
         )
     }
+
+    /// Where to put a window of `size` to center it. A window too big for the display is aligned
+    /// to its top-left corner instead.
+    static func centeredOrigin(for size: CGSize, in display: CGRect) -> CGPoint {
+        CGPoint(
+            x: max(display.minX, (display.midX - size.width / 2).rounded()),
+            y: max(display.minY, (display.midY - size.height / 2).rounded())
+        )
+    }
 }

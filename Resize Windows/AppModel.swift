@@ -18,10 +18,18 @@ final class AppModel: ObservableObject {
         didSet { if selection != oldValue { status = nil } }
     }
 
+    /// Applies to every window and is remembered between launches.
+    @Published var centersWindows: Bool {
+        didSet { UserDefaults.standard.set(centersWindows, forKey: Self.centersWindowsKey) }
+    }
+
+    private static let centersWindowsKey = "centersWindows"
+
     private let windowManager: any WindowManaging
 
     init(windowManager: any WindowManaging = AccessibilityWindowManager()) {
         self.windowManager = windowManager
+        centersWindows = UserDefaults.standard.object(forKey: Self.centersWindowsKey) as? Bool ?? true
     }
 
     var selectedWindow: WindowInfo? { windows.first { $0.id == selection } }
@@ -50,7 +58,9 @@ final class AppModel: ObservableObject {
 
         let outcome: Status
         do {
-            let actual = Resolution(try await windowManager.resize(window.id, to: resolution.size))
+            let actual = Resolution(
+                try await windowManager.resize(
+                    window.id, to: resolution.size, centered: centersWindows))
             outcome = actual == resolution
                 ? .success("Resized to \(actual.label).")
                 : .warning("Asked for \(resolution.label), but the window settled at \(actual.label).")
