@@ -8,3 +8,4 @@
 - Center windows when resizing, with a checkbox to turn it off.
 - Keep the window list up to date automatically, without a refresh button.
 - Add a Liquid Glass app icon.
+- Resize to a custom width and height.

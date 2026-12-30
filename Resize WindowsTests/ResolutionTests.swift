@@ -19,6 +19,20 @@ final class ResolutionTests: XCTestCase {
         }
     }
 
+    func testTypedSizesAreRead() {
+        XCTAssertEqual(Resolution(width: "1234", height: " 567 "), Resolution(1234, 567))
+        XCTAssertEqual(Resolution(width: "50", height: "16384"), Resolution(50, 16384))
+    }
+
+    func testInvalidTypedSizesAreRejected() {
+        for (width, height) in [
+            ("", "600"), ("800", ""), ("abc", "600"), ("800.5", "600"), ("-800", "600"),
+            ("0", "600"), ("49", "600"), ("800", "16385"), ("99999999999999999999", "600"),
+        ] {
+            XCTAssertNil(Resolution(width: width, height: height), "\(width) x \(height)")
+        }
+    }
+
     func testFitsNeedsBothDimensions() {
         let available = CGSize(width: 1440, height: 800)
         XCTAssertTrue(Resolution(1440, 800).fits(in: available))

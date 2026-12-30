@@ -15,6 +15,10 @@ nonisolated struct WindowInfo: Identifiable, Hashable, Sendable {
     let isFullScreen: Bool
     let isResizable: Bool
 
+    func isLargerThanScreen(_ resolution: Resolution) -> Bool {
+        availableSize.map { !resolution.fits(in: $0) } ?? false
+    }
+
     var displayTitle: String { title.isEmpty ? "Untitled window" : title }
 }
 

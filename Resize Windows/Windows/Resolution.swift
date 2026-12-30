@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 
 nonisolated enum AspectRatio: String, CaseIterable, Identifiable, Sendable {
     case fourThree = "4:3"
@@ -68,6 +69,19 @@ nonisolated struct Resolution: Hashable, Identifiable, Sendable {
     init(_ size: CGSize) {
         self.init(Int(size.width.rounded()), Int(size.height.rounded()))
     }
+
+    /// Reads a size typed by the user. Returns nil unless both are whole numbers in `allowed`.
+    init?(width: String, height: String) {
+        guard
+            let width = Int(width.trimmingCharacters(in: .whitespaces)),
+            let height = Int(height.trimmingCharacters(in: .whitespaces)),
+            Self.allowed.contains(width), Self.allowed.contains(height)
+        else { return nil }
+        self.init(width, height)
+    }
+
+    /// Generous on purpose: apps enforce their own limits, and the result is reported anyway.
+    static let allowed = 50...16_384
 
     var id: String { label }
     var label: String { "\(width) × \(height)" }

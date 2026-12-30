@@ -20,6 +20,7 @@ layouts.
   | 16:9 | 960 × 540, 1024 × 576, 1280 × 720, 1366 × 768, 1600 × 900, 1920 × 1080, 2560 × 1440, 3840 × 2160 |
   | 16:10 | 1024 × 640, 1280 × 800, 1440 × 900, 1680 × 1050, 1920 × 1200, 2560 × 1600, 2880 × 1800 |
 
+- Takes a custom width and height, and remembers the last one you typed.
 - Centers the window on its display as it resizes. Turn this off with the checkbox under the list,
   and the window stays as close as possible to where it was.
 - Keeps the resized window on its display, and marks the sizes that are larger than the screen.

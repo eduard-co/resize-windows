@@ -15,6 +15,7 @@ struct ResolutionPickerView: View {
                         Label(blocker, systemImage: "exclamationmark.triangle")
                             .foregroundStyle(.secondary)
                     }
+                    CustomResolutionView(window: window, isBlocked: blocker != nil)
                     ForEach(AspectRatio.allCases) { ratio in
                         VStack(alignment: .leading, spacing: 10) {
                             Text(ratio.rawValue).font(.headline)
@@ -58,7 +59,7 @@ struct ResolutionPickerView: View {
 
     private func resolutionButton(_ resolution: Resolution) -> some View {
         let isCurrent = Resolution(window.size) == resolution
-        let isTooBig = window.availableSize.map { !resolution.fits(in: $0) } ?? false
+        let isTooBig = window.isLargerThanScreen(resolution)
         return Button {
             Task { await model.resizeSelectedWindow(to: resolution) }
         } label: {
@@ -73,6 +74,62 @@ struct ResolutionPickerView: View {
         }
         .disabled(blocker != nil || isCurrent || model.isResizing)
         .help(isTooBig ? "macOS or the app may limit the window to the size of the screen" : "")
+    }
+}
+
+private struct CustomResolutionView: View {
+    @EnvironmentObject private var model: AppModel
+    let window: WindowInfo
+    let isBlocked: Bool
+
+    // Text rather than numbers, so that the button sees what is typed before the field commits it.
+    @AppStorage("customWidth") private var width = ""
+    @AppStorage("customHeight") private var height = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Custom").font(.headline)
+            HStack(spacing: 8) {
+                field("Width", text: $width)
+                Text("×").foregroundStyle(.secondary).accessibilityHidden(true)
+                field("Height", text: $height)
+                Button("Resize", action: resize).disabled(!canResize)
+                Text(hint)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var resolution: Resolution? { Resolution(width: width, height: height) }
+
+    private var canResize: Bool {
+        guard let resolution else { return false }
+        return !isBlocked && !model.isResizing && resolution != Resolution(window.size)
+    }
+
+    private var hint: String {
+        guard let resolution else {
+            let isIncomplete = width.isEmpty || height.isEmpty
+            let allowed = Resolution.allowed
+            return isIncomplete
+                ? "" : "Use whole numbers from \(allowed.lowerBound) to \(String(allowed.upperBound))"
+        }
+        if resolution == Resolution(window.size) { return "Current size" }
+        return window.isLargerThanScreen(resolution) ? "Larger than screen" : ""
+    }
+
+    private func field(_ title: String, text: Binding<String>) -> some View {
+        TextField(title, text: text)
+            .textFieldStyle(.roundedBorder)
+            .monospacedDigit()
+            .frame(width: 80)
+            .onSubmit(resize)
+    }
+
+    private func resize() {
+        guard canResize, let resolution else { return }
+        Task { await model.resizeSelectedWindow(to: resolution) }
     }
 }
 
