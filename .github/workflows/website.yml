@@ -39,6 +39,16 @@ jobs:
       # Check that the page still matches the app. If not, stop here and keep the old page.
       - run: node --test website/*.mjs
 
+      # Browsers keep copies of files for a while. Without this step, someone who comes back right after a
+      # change could get the new page with their old copies of its styles and scripts, which don't fit
+      # together. So put the id of this change behind their names: "debug.css" becomes
+      # "debug.css?v=1a2b3c4". A new name makes the browser fetch the new file. "grep" then counts the
+      # new names, and the step stops here if it isn't all of them.
+      - run: |
+          cd website/site
+          sed -i -E "s/(href|src)=\"([a-z]+\.(css|js))\"/\1=\"\2?v=${GITHUB_SHA::7}\"/" index.html
+          test "$(grep -c "?v=${GITHUB_SHA::7}\"" index.html)" = "$(ls *.css *.js | wc -l | tr -d ' ')"
+
       # Hand the folder to GitHub Pages, which puts it online.
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
