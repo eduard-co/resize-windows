@@ -9,6 +9,9 @@ Resize Windows/
   Views/              The other SwiftUI views.
   Windows/            Finding and resizing windows, presets, geometry. No UI.
 Resize WindowsTests/  Unit tests, hosted by the app.
+Safari Extension/     The Safari button. Embedded in the app.
+  Resources/          What Safari runs: the panel, the resizing, texts and images.
+Safari ExtensionTests/  Tests for the Safari button. They run in Node, not in Xcode.
 ```
 
 ## Flow
@@ -23,7 +26,24 @@ Resize WindowsTests/  Unit tests, hosted by the app.
 API. The main window and the menu bar pop-up share one `AppModel`, so a window picked in one is also
 picked in the other.
 
+## Safari button
+
+1. `popup.js` shows the page's size and the list of sizes, and sends your choice to `background.js`.
+   Safari may close the panel while the window changes, so the work happens in the background. If the
+   background script doesn't answer, the panel does it.
+2. `resize.js` measures the page and its window, makes the window larger by the difference, waits for
+   the page to follow, and measures again. If Safari's bars changed too, it corrects the size.
+
+The extension doesn't talk to the app. It has its own copy of the sizes in `sizes.js`, and a test
+compares them with `Resolution.swift`.
+
 ## Decisions
+
+**The Safari button measures inside the page.** It asks for `activeTab` and `scripting`, which give
+access to a tab only after a click on the button. The page's own `innerWidth` and `innerHeight` are
+what a website sees. Where Safari doesn't allow scripts, it uses the tab's size instead.
+
+**The extension is sandboxed, the app isn't.** Safari requires it for extensions.
 
 **An `NSStatusItem` with its own panel instead of `MenuBarExtra`.** `MenuBarExtra` has no way to make
 its window grow out of the icon. The panel is transparent and larger than the pop-up, so SwiftUI can

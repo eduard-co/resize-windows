@@ -28,6 +28,8 @@ layouts.
 - Stays in the menu bar when you close its window, and shows a Dock icon only while the window is
   visible. Click the menu bar icon to resize a window, reopen the app's window or quit.
 - Offers the same sizes for the selected window in the **Resize** menu at the top of the screen.
+- Adds a Safari button that gives the web page itself an exact size. See
+  [Safari button](#safari-button).
 - Speaks English and Romanian, following the language of your Mac.
 - Tells you the size the window really got, because apps can enforce their own limits.
 
@@ -48,6 +50,19 @@ The app notices the change by itself.
 
 The app makes no network requests and stores nothing.
 
+### Safari button
+
+The app comes with a Safari extension. Its toolbar button resizes the page instead of the window: it
+makes the window larger than the size you pick by exactly the space Safari's own bars take. It needs
+Safari 18.4 or later.
+
+1. Open Resize Windows once.
+2. In Safari, turn on **Resize Windows** under Safari > Settings > Extensions.
+3. Click the new button in the toolbar and pick a size.
+
+If it isn't in the list, turn on **Show features for web developers** under Safari > Settings >
+Advanced, then **Allow unsigned extensions** under Developer.
+
 ## Good to know
 
 - **Sizes are in points**, the unit macOS uses for windows. On a Retina display, a 1280 × 720 window
@@ -55,6 +70,8 @@ The app makes no network requests and stores nothing.
 - **Windows on other Spaces** are usually missing from the list, because macOS doesn't report them.
   They appear once you switch to that Space.
 - **Full-screen windows** can't be resized until they leave full screen.
+- **The Safari button works at 100% zoom only**, and not in full screen. The page can't be larger
+  than your screen minus Safari's bars, or narrower than Safari lets its windows get.
 - **Some windows end up at a different size** than you asked for. Apps set their own minimum and
   maximum, and terminals often snap to whole characters.
 
@@ -64,6 +81,7 @@ The app makes no network requests and stores nothing.
 - [x] Menu bar entry to open and quit the app
 - [x] Resize from the menu bar
 - [x] App icon
+- [x] Safari button that resizes the page
 - [ ] Signed and notarized download
 
 ## Development

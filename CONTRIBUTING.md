@@ -3,10 +3,11 @@
 Open `Resize Windows.xcodeproj` in Xcode 27 or later; older versions can't read the project format.
 There are no dependencies.
 
-Choose your own team for both targets under **Signing & Capabilities**, then press Run (Command-R).
+Choose your own team for every target under **Signing & Capabilities**, then press Run (Command-R).
 Please leave the team change out of your commits.
 
-New files in the `Resize Windows` and `Resize WindowsTests` folders join their target automatically.
+New files in the `Resize Windows`, `Resize WindowsTests` and `Safari Extension` folders join their
+target automatically.
 
 ## Accessibility access and rebuilding
 
@@ -33,10 +34,17 @@ access for Resize Windows, which hosts the tests. To include it:
 TEST_RUNNER_LIVE_WINDOW_TESTS=1 xcodebuild test -project "Resize Windows.xcodeproj" -scheme "Resize Windows"
 ```
 
+The Safari button has its own tests. They need [Node](https://nodejs.org) 22 or later, but not Safari:
+
+```sh
+node --test "Safari ExtensionTests/"*.mjs
+```
+
 ## Adding a resolution
 
 Add it to `AspectRatio.resolutions` in `Resize Windows/Windows/Resolution.swift`, in size order, and
 to the table in the README. The tests check the order and the ratio.
+Add it to `Safari Extension/Resources/sizes.js` too, for the Safari button.
 If the longest column gets longer, also add 28 to `minimumHeight` in `ContentView.swift`.
 
 ## Text and languages
@@ -51,6 +59,9 @@ Pass numbers into text as `String(number)`, so that sizes and codes don't get th
 To add a language, open the file in Xcode, click **+** at the bottom of its sidebar and translate
 every entry. Use the names Apple uses in that language for macOS screens and commands, then add the
 language to `LocalizationTests`.
+
+The Safari button's text is in `Safari Extension/Resources/_locales`, with one folder per language.
+Add new text to every folder; a test compares them.
 
 ## Comments
 

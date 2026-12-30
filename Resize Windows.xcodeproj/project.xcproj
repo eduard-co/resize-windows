@@ -15,11 +15,30 @@
     { "kind": "folder", "path": "Resize Windows", "target-membership": [ "Resize Windows" ] },
     { "kind": "folder", "path": "Resize WindowsTests", "target-membership": [ "Resize WindowsTests" ] },
     {
+      "kind": "folder",
+      "path": "Safari Extension",
+      "opaque-folders": [
+        "Resources/_locales",
+        "Resources/images",
+      ],
+      "target-membership": [
+        "Safari Extension",
+      ],
+      "membership-exceptions": [
+        {
+          "target": "Safari Extension",
+          "exclusions": [
+            "Info.plist",
+          ],
+        },
+      ],
+    }, {
       "kind": "group",
       "name": "Products",
       "children": [
         { "path": "<PRODUCTS>/Resize Windows.app", "id": "000000000000000000000120", "type": "wrapper.application", "index": false },
         { "path": "<PRODUCTS>/Resize WindowsTests.xctest", "id": "000000000000000000000220", "type": "wrapper.cfbundle", "index": false },
+        { "path": "<PRODUCTS>/Safari Extension.appex", "id": "000000000000000000000320", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "Resize Windows/copy/Embed Foundation Extensions", "code-sign-on-copy": true, "header-preservation": "remove-on-copy" } ] },
       ],
     },
   ],
@@ -29,10 +48,18 @@
       "id": "000000000000000100000000",
       "product": "Products/Resize Windows.app",
       "product-type": "application",
+      "dependencies": [
+        "Safari Extension",
+      ],
       "build-phases": [
         "compile-sources",
         "frameworks",
         "resources",
+        {
+          "kind": "copy",
+          "name": "Embed Foundation Extensions",
+          "bundle-base-path": "plugins-directory",
+        },
       ],
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
@@ -89,6 +116,38 @@
         "SUPPORTED_PLATFORMS": "macosx",
         "SWIFT_VERSION": "5.0",
         "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/Resize Windows.app/Contents/MacOS/Resize Windows",
+      },
+    }, {
+      "name": "Safari Extension",
+      "id": "000000000000000300000000",
+      "product": "Products/Safari Extension.appex",
+      "product-type": "app-extension",
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "build-settings": {
+        "CODE_SIGN_STYLE": "Automatic",
+        "CURRENT_PROJECT_VERSION": "1",
+        "DEVELOPMENT_TEAM": "V3P6CWCMJJ",
+        "ENABLE_APP_SANDBOX": "YES",
+        "ENABLE_HARDENED_RUNTIME": "YES",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_FILE": "Safari Extension/Info.plist",
+        "INFOPLIST_KEY_CFBundleDisplayName": "Resize Windows",
+        "LD_RUNPATH_SEARCH_PATHS": [
+          "$(inherited)",
+          "@executable_path/../Frameworks",
+          "@executable_path/../../../../Frameworks",
+        ],
+        "MARKETING_VERSION": "0.1.0",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.eduard-co.resize-windows.safari",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SDKROOT": "macosx",
+        "SKIP_INSTALL": "YES",
+        "SUPPORTED_PLATFORMS": "macosx",
+        "SWIFT_VERSION": "5.0",
       },
     },
   ],

@@ -1,0 +1,56 @@
+{
+    "extensionName": {
+        "message": "Resize Windows"
+    },
+    "extensionDescription": {
+        "message": "Dă paginii web o dimensiune exactă."
+    },
+    "buttonTitle": {
+        "message": "Redimensionați pagina"
+    },
+    "language": {
+        "message": "ro"
+    },
+    "currentSize": {
+        "message": "Dimensiunea paginii"
+    },
+    "customSize": {
+        "message": "Dimensiune personalizată"
+    },
+    "width": {
+        "message": "Lățime"
+    },
+    "height": {
+        "message": "Înălțime"
+    },
+    "resize": {
+        "message": "Redimensionați"
+    },
+    "hint": {
+        "message": "Faceți clic pe o dimensiune"
+    },
+    "tooLarge": {
+        "message": "Depășește acest ecran"
+    },
+    "tooLargeHelp": {
+        "message": "Pagina poate rămâne mai mică, pentru că nu încape pe acest ecran"
+    },
+    "resized": {
+        "message": "Pagină redimensionată la $1."
+    },
+    "otherSize": {
+        "message": "Ați cerut $1, dar pagina s-a oprit la $2."
+    },
+    "failed": {
+        "message": "Safari nu a putut redimensiona pagina."
+    },
+    "allowedNumbers": {
+        "message": "Folosiți numere întregi de la $1 la $2"
+    },
+    "zoomNotice": {
+        "message": "Funcționează doar la zoom de 100%. Apăsați Comandă-0, apoi alegeți o dimensiune."
+    },
+    "fullscreenNotice": {
+        "message": "Ieșiți mai întâi din modul pe tot ecranul, apoi alegeți o dimensiune."
+    }
+}

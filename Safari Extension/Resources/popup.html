@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!--
+    The small panel that opens under the toolbar button. This file says what is in it, "popup.css"
+    says how it looks, and "popup.js" says what it does.
+
+    "data-text" is not a part of HTML. It is our own note that says which text belongs there.
+    "popup.js" reads it and fills in the text in the language of the Mac.
+-->
+<html>
+    <head>
+        <meta charset="utf-8">
+        <link rel="stylesheet" href="popup.css">
+        <script type="module" src="popup.js"></script>
+    </head>
+    <body>
+        <!-- The size the page has now, and the two boxes for typing your own. -->
+        <header>
+            <div>
+                <p class="quiet" data-text="currentSize"></p>
+                <h1 id="current">&nbsp;</h1>
+            </div>
+
+            <form id="custom">
+                <p class="quiet" data-text="customSize"></p>
+                <div class="boxes">
+                    <input id="width" inputmode="numeric" autocomplete="off" data-label="width">
+                    <span class="quiet" aria-hidden="true">×</span>
+                    <input id="height" inputmode="numeric" autocomplete="off" data-label="height">
+                    <button id="resize" type="submit" data-text="resize"></button>
+                </div>
+            </form>
+        </header>
+
+        <!-- Says why the page can't be resized. It is hidden when it can. -->
+        <p id="notice" role="alert" hidden></p>
+
+        <!-- The three columns of sizes. "popup.js" puts them here. -->
+        <main id="columns"></main>
+
+        <!-- What just happened, or a hint, and what the small arrows mean. -->
+        <footer>
+            <p id="status" role="status"></p>
+            <p id="legend" class="quiet">
+                <span class="arrows"></span><span data-text="tooLarge"></span>
+            </p>
+        </footer>
+    </body>
+</html>

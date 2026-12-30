@@ -1,0 +1,56 @@
+{
+    "extensionName": {
+        "message": "Resize Windows"
+    },
+    "extensionDescription": {
+        "message": "Gives the web page an exact size."
+    },
+    "buttonTitle": {
+        "message": "Resize the page"
+    },
+    "language": {
+        "message": "en"
+    },
+    "currentSize": {
+        "message": "Page size"
+    },
+    "customSize": {
+        "message": "Custom size"
+    },
+    "width": {
+        "message": "Width"
+    },
+    "height": {
+        "message": "Height"
+    },
+    "resize": {
+        "message": "Resize"
+    },
+    "hint": {
+        "message": "Click a size to resize the page"
+    },
+    "tooLarge": {
+        "message": "Larger than this display"
+    },
+    "tooLargeHelp": {
+        "message": "The page may end up smaller, because it doesn't fit on this display"
+    },
+    "resized": {
+        "message": "Page resized to $1."
+    },
+    "otherSize": {
+        "message": "Asked for $1, but the page settled at $2."
+    },
+    "failed": {
+        "message": "Safari couldn't resize the page."
+    },
+    "allowedNumbers": {
+        "message": "Use whole numbers from $1 to $2"
+    },
+    "zoomNotice": {
+        "message": "This works only at 100% zoom. Press Command-0, then pick a size."
+    },
+    "fullscreenNotice": {
+        "message": "Leave full screen first, then pick a size."
+    }
+}
