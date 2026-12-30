@@ -7,16 +7,30 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build-and-test:
+  test:
     runs-on: macos-26
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
-      - name: Test
-        run: swift test
+      - run: swift test
         env:
           # GitHub's macOS runners have a desktop session and Accessibility access.
           LIVE_WINDOW_TESTS: "1"
-      - name: Build the app
-        run: scripts/build-app.sh
+
+  app:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: scripts/build-app.sh
+      - name: Check that the app starts
+        run: |
+          codesign --verify --strict "build/Resize Windows.app"
+          open "build/Resize Windows.app"
+          sleep 5
+          pgrep -x ResizeWindows
