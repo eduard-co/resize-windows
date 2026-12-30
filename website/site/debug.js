@@ -509,6 +509,11 @@
     // Someone may have opened a link straight to the secret side.
     if (location.hash === "#debug") {
         show("debug");
-        start();
+
+        // Safari can get here before it has read "debug.css". Then nothing has its size yet, and the
+        // windows would end up in the wrong places. "load" comes when all files are in.
+        boot.hidden = false;
+        if (document.readyState === "complete") start();
+        else addEventListener("load", start, { once: true });
     }
 }
