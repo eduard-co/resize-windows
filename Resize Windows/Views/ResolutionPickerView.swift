@@ -94,10 +94,12 @@ private struct CustomResolutionView: View {
                 Text("×").foregroundStyle(.secondary).accessibilityHidden(true)
                 field("Height", text: $height)
                 Button("Resize", action: resize).disabled(!canResize)
-                Text(hint)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
             }
+            // Always takes up a line, so that the sizes below don't move while the user types.
+            Text(hint.isEmpty ? " " : hint)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(hint.isEmpty)
         }
     }
 

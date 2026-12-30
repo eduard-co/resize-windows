@@ -35,11 +35,42 @@ final class LiveWindowTests: XCTestCase {
         let found = try XCTUnwrap(window, "TextEdit's window was not listed")
         XCTAssertTrue(found.isResizable)
 
-        for target in [CGSize(width: 800, height: 600), CGSize(width: 640, height: 480)] {
+        let targets = [
+            CGSize(width: 800, height: 600), CGSize(width: 640, height: 480),
+            CGSize(width: 777, height: 555),
+        ]
+        let displays = await Self.displays()
+        for target in targets {
             let actual = try await manager.resize(found.id, to: target, centered: true)
             XCTAssertEqual(actual, target)
             let rescanned = await manager.listWindows().first { $0.id == found.id }
             XCTAssertEqual(rescanned?.size, target, "The id should survive a new scan")
+
+            let frame = try XCTUnwrap(
+                Self.frame(ofWindowSized: target, processID: textEdit.processIdentifier),
+                "TextEdit's window is not on screen at \(target)")
+            let display = try XCTUnwrap(ScreenGeometry.display(for: frame, in: displays))
+            XCTAssertEqual(frame.midX, display.midX, accuracy: 2, "Not centered at \(target)")
+            XCTAssertEqual(frame.midY, display.midY, accuracy: 2, "Not centered at \(target)")
+        }
+    }
+
+    /// Asks the window server instead of the app's own code, so that it checks the real position.
+    private static func frame(ofWindowSized size: CGSize, processID: pid_t) -> CGRect? {
+        let list = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID)
+        let windows = list as? [[String: Any]] ?? []
+        return windows.lazy
+            .filter { $0[kCGWindowOwnerPID as String] as? pid_t == processID }
+            .compactMap { $0[kCGWindowBounds as String] as? NSDictionary }
+            .compactMap { CGRect(dictionaryRepresentation: $0) }
+            .first { $0.size == size }
+    }
+
+    @MainActor
+    private static func displays() -> [CGRect] {
+        guard let primary = NSScreen.screens.first else { return [] }
+        return NSScreen.screens.map {
+            ScreenGeometry.flipped($0.visibleFrame, primaryDisplayHeight: primary.frame.height)
         }
     }
 }
