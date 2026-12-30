@@ -1,0 +1,228 @@
+/*
+    How the secret side of the page looks: a computer from 1995. "index.html" holds its words, and
+    "debug.js" makes it work. "style.css" is for the normal side.
+
+    Everything here is drawn with lines and flat colours. The two typefaces are free to use. Their
+    licenses are in the "fonts" folder.
+*/
+
+@font-face { font-family: "Pixelify Sans"; src: url(fonts/pixelify-sans.woff2); font-weight: 500; }
+@font-face { font-family: "VT323"; src: url(fonts/vt323.woff2); }
+
+/* The small π in the corner. "difference" makes it lighter on dark parts and darker on light ones. */
+#pi {
+    position: fixed;
+    z-index: 10;
+    right: 4px;
+    bottom: 4px;
+    width: 44px;
+    color: rgb(255 255 255 / .5);
+    font: 20px/44px "Times New Roman", serif;
+    text-align: center;
+    text-decoration: none;
+    mix-blend-mode: difference;
+}
+#pi:hover, #pi:focus-visible { color: #fff; }
+
+/* The front gets a background of its own, so that it stays whole while it turns. */
+#front { background: var(--page); }
+
+/* The dark room around the monitor. It covers the whole browser window. */
+#debug {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: #14110f;
+    color: #000;
+    color-scheme: light;
+    font: 500 16px/1.35 "Pixelify Sans", Geneva, Verdana, sans-serif;
+}
+
+/* "display: grid" above would win from the "hidden" in "index.html". */
+#debug[hidden], #boot[hidden] { display: none; }
+
+/* The screen. The background is a pattern of tiny squares, because old computers mixed colours by
+   putting dots of two colours next to each other. */
+#crt {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: conic-gradient(#6a6aa8 25%, #7c7cba 0 50%, #6a6aa8 0 75%, #7c7cba 0) 0 0 / 4px 4px;
+}
+
+/* A smaller, pretend display gets a plastic frame around it. */
+#crt.pretend { outline: 22px solid #d6cfbf; border-radius: 14px; box-shadow: 0 0 0 25px #8d8678, 0 0 120px 20px rgb(150 150 255 / .25); }
+
+/* The thin dark lines of an old screen, and its darker corners. You can click through them. */
+#crt::after {
+    content: "";
+    position: absolute;
+    z-index: 9;
+    inset: 0;
+    background:
+        repeating-linear-gradient(transparent 0 2px, rgb(0 0 0 / .09) 2px 3px),
+        radial-gradient(transparent 62%, rgb(0 0 20 / .32));
+    pointer-events: none;
+}
+
+#debug button { font: inherit; color: inherit; cursor: pointer; }
+#debug :focus-visible { outline: 2px solid #f0610f; outline-offset: 2px; border-radius: 0; }
+#debug p { margin: 10px 0 0; }
+
+
+/* The menu bar
+   ------------ */
+
+.menubar { position: relative; z-index: 5; display: flex; height: 32px; padding-inline: 10px; background: #fff; border-bottom: 2px solid #000; }
+.menu { position: relative; }
+.menu > button { height: 30px; padding: 0 12px; border: 0; background: none; font-size: 17px !important; }
+.menu > button:hover, .menu > button[aria-expanded=true] { background: #000; color: #fff !important; }
+.menu ul {
+    position: absolute;
+    top: 30px;
+    inset-inline-start: 0;
+    display: none;
+    margin: 0;
+    padding: 4px 0;
+    border: 2px solid #000;
+    background: #fff;
+    box-shadow: 3px 3px 0 rgb(0 0 0 / .55);
+    list-style: none;
+}
+.menu > [aria-expanded=true] + ul { display: block; }
+.menu li { padding: 0; border: 0; }
+.menu li::before { content: none; }
+.menu li button { width: 100%; padding: 6px 26px 6px 30px; border: 0; background: none; text-align: start; white-space: nowrap; }
+.menu li button:hover, .menu li button:focus-visible { background: #000; color: #fff !important; }
+.menu li [aria-pressed=true]::before { content: "✓"; float: inline-start; margin-inline-start: -20px; }
+#clock { margin-inline-start: auto; align-self: center; font-size: 17px; }
+
+
+/* The windows
+   ----------- */
+
+/* "z-index" says what lies on top. The windows count from 1 again inside the desktop, so they never
+   cover the menus. */
+#desktop { position: absolute; z-index: 1; inset: 32px 0 0; pointer-events: none; }
+.win {
+    position: absolute;
+    pointer-events: auto;
+    left: var(--x);
+    top: var(--y);
+    display: flex;
+    flex-direction: column;
+    width: var(--w);
+    height: var(--h, auto);
+    max-width: 100%;
+    padding: 0 0 4px;
+    border: 2px solid #000;
+    background: #dcdcdc;
+    box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #9a9a9a, 4px 4px 0 rgb(0 0 0 / .45);
+}
+
+/* The title, with stripes behind it if this is the window in front. */
+.win h2 {
+    flex: none;
+    height: 28px;
+    margin: 2px;
+    border-bottom: 2px solid #000;
+    color: #666;
+    font: 500 17px/24px "Pixelify Sans", Geneva, sans-serif;
+    letter-spacing: 0;
+    text-align: center;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+}
+.win h2 span { padding-inline: 12px; background: #dcdcdc; }
+.win.front h2 { color: #000; background: repeating-linear-gradient(#dcdcdc 0 2px, #777 2px 3px) 0 3px / 100% 18px no-repeat; }
+.win h2:active { cursor: grabbing; }
+
+/* What is in a window: text, a picture or the log. */
+.text, .photo, #log { flex: 1; min-height: 0; margin: 0 6px; border: 2px solid; border-color: #777 #fff #fff #777; background: #fff; overflow: auto; }
+.text { padding: 16px 18px 20px; font: 22px/1.15 "VT323", Menlo, monospace; }
+.text img { float: right; margin: 0 0 8px 14px; image-rendering: pixelated; }
+.text h3 { margin: 0; font-size: 27px; font-weight: 500; line-height: 1.1; font-family: "Pixelify Sans", Geneva, sans-serif; }
+#debug #found { outline: none; }
+.text button { padding: 7px 18px; border: 2px solid #000; border-radius: 9px; background: #dcdcdc; box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #9a9a9a; }
+.text button:active { background: #000; color: #fff; }
+#debug .text > p:first-child { margin-top: 0; }
+.text ul { margin: 8px 0 0; padding-inline-start: 26px; list-style: square; }
+.text ul li { padding: 3px 0; border: 0; }
+.text ul li::before { content: none; }
+.photo { background: #ececec; }
+.photo img { width: 100%; }
+
+/* A picture that arrives over a slow telephone line, one strip at a time. */
+.photo.slow img { animation: arrive 2.6s steps(26) both; }
+@keyframes arrive { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
+
+#log { margin-block: 0; padding: 8px 10px; background: #1b0c00; color: #ffb35c; font: 19px/1.15 "VT323", Menlo, monospace; }
+#log li { padding: 1px 0; border: 0; }
+#log li::before { content: none; }
+#log time { margin-inline-end: 10px; color: #c9701c; }
+#debug .info { flex: none; margin: 5px 34px 1px 10px; font: 18px/1.1 "VT323", Menlo, monospace; }
+
+/* The corner to resize a window with. */
+.grow { position: absolute; right: 2px; bottom: 2px; width: 26px; height: 26px; padding: 0; border: 0; background: none; cursor: nwse-resize !important; touch-action: none; }
+.grow::before, .grow::after { content: ""; position: absolute; border: 2px solid #555; background: #eee; }
+.grow::before { inset: 9px 3px 3px 9px; }
+.grow::after { inset: 4px 11px 11px 4px; }
+
+
+/* The icons, the message and the start screen
+   ------------------------------------------- */
+
+.icon { position: absolute; right: 22px; top: 56px; width: 116px; padding: 4px; border: 0; background: none; font-size: 15px !important; text-align: center; }
+.icon.trash { top: auto; bottom: 56px; }
+.icon i { display: block; width: 46px; height: 34px; margin: 0 auto 6px; border: 2px solid #000; background: #dcdcdc; box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #9a9a9a; }
+#debug .icon { color: #fff; text-shadow: 1px 1px 0 #000; }
+.icon:active i { filter: invert(1); }
+.disk { background: linear-gradient(#f0610f, #f0610f) 30px 20px / 8px 5px no-repeat, #dcdcdc !important; }
+.icon .bin { position: relative; width: 30px; height: 40px; background: repeating-linear-gradient(90deg, #dcdcdc 0 5px, #777 5px 7px); }
+.bin::before { content: ""; position: absolute; top: -8px; left: -6px; width: 34px; height: 4px; border: 2px solid #000; background: #dcdcdc; box-sizing: content-box; }
+
+#alert { width: min(430px, 90%); padding: 20px 22px; border: 2px solid #000; background: #dcdcdc; box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px #000, 5px 5px 0 rgb(0 0 0 / .5); }
+#alert::backdrop { background: none; }
+#alert b { float: inline-start; margin-inline-end: 20px; font: 54px/1 "Times New Roman", serif; }
+#alert p { margin: 4px 0 18px; font-size: 18px; }
+#alert form { clear: both; text-align: end; }
+#alert button { min-width: 84px; padding: 6px 16px; border: 2px solid #000; border-radius: 9px; background: #dcdcdc; outline: 2px solid #000; outline-offset: 2px; }
+
+#boot {
+    position: absolute;
+    z-index: 8;
+    inset: 0;
+    margin: 0;
+    padding: 5vh 5vw;
+    background: #0d0600;
+    color: #ffb35c;
+    font: clamp(20px, 2.4vw, 32px)/1.25 "VT323", Menlo, monospace;
+    text-shadow: 0 0 12px rgb(255 140 40 / .7);
+    white-space: pre-wrap;
+    cursor: pointer;
+}
+#boot::after { content: "█"; animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+
+/* On a phone there is no room for a desktop. The windows stand below each other, and you scroll. */
+@media (max-width: 760px) {
+    #debug { display: block; overflow-y: auto; }
+    #crt { height: auto; min-height: 100%; padding-bottom: 60px; }
+    .menubar { position: sticky; top: 0; }
+    .menu.wide { display: none; }
+    #desktop { position: static; display: flex; flex-direction: column-reverse; gap: 18px; padding: 18px 14px; }
+    .win { position: relative; left: 0 !important; top: 0 !important; width: 100% !important; }
+    .win h2 { cursor: default; touch-action: auto; }
+    .grow { display: none; }
+    .icon, .icon.trash { position: static; margin-inline: 14px 0; }
+    #boot { position: fixed; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .photo.slow img, #boot::after { animation: none; }
+}

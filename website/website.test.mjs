@@ -46,3 +46,8 @@ test("every picture and link on the page exists", () => {
 
     assert.ok(existsSync(new URL("site/images/share.png", import.meta.url)));
 });
+
+test("no two places on the page have the same name", () => {
+    const names = [...page.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
+    assert.deepEqual(names, [...new Set(names)]);
+});

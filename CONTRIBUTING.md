@@ -105,6 +105,14 @@ website/screenshots/take-screenshots.sh
 
 Then make the picture for shared links again; `website/screenshots/share.html` says how.
 
+The small π in the corner turns the page over to a secret side: `debug.css`, `debug.js` and the end of
+`index.html`. It shows the Debug build. Update it when the live log, the Debug menu or the orange icon
+changes, and take its pictures again:
+
+```sh
+website/screenshots/take-debug-screenshots.sh
+```
+
 A test compares the page's sizes and macOS version with the app and looks for missing pictures. It
 also runs before each publish. If it fails, the old page stays online.
 

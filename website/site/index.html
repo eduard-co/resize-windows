@@ -3,8 +3,9 @@
     The landing page of Resize Windows: https://eduard-co.github.io/resize-windows
 
     This file holds the words and the pictures. "style.css" says how they look, and "script.js" runs
-    the small display that visitors can try. Nothing here comes from another website, so visiting the
-    page tells nobody else about it.
+    the small display that visitors can try. "debug.css" and "debug.js" belong to a
+    small secret. Nothing here comes from another website, so visiting the page tells nobody else
+    about it.
 
     How to change the page is explained in CONTRIBUTING.md, under "Landing page".
 -->
@@ -31,9 +32,14 @@
     <link rel="canonical" href="https://eduard-co.github.io/resize-windows/">
     <link rel="icon" href="images/icon.png">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="debug.css">
     <script src="script.js" defer></script>
+    <script src="debug.js" defer></script>
 </head>
 <body>
+
+<!-- The page has two sides, like a coin. This is the front. -->
+<div id="front">
 
 <!-- The blue part at the top. -->
 <header class="hero">
@@ -233,6 +239,111 @@
     <a href="https://github.com/eduard-co/resize-windows#good-to-know">Known limits</a>
     <span>Mac, macOS and Safari are trademarks of Apple Inc.</span>
 </footer>
+
+</div>
+
+<!-- The back is a secret. The small π in the corner turns the page over. It shows the app's Debug build,
+     the copy that developers use, on a computer from 1995. "hidden" keeps it out of sight until then.
+     "debug.css" says how it looks, and "debug.js" makes it work. -->
+<div id="debug" hidden>
+<!-- "crt" is short for cathode-ray tube, the deep glass screen of an old computer. -->
+<div id="crt">
+
+    <div class="menubar">
+        <div class="menu">
+            <button type="button" aria-expanded="false" aria-label="Pi menu">π</button>
+            <ul>
+                <li><button type="button" data-do="about">About This Page…</button></li>
+                <li><button type="button" data-do="leave">Turn the Page Back</button></li>
+            </ul>
+        </div>
+        <div class="menu">
+            <button type="button" aria-expanded="false">Debug</button>
+            <ul>
+                <li><button type="button" data-do="dial">Dial Up (Makes Noise)</button></li>
+                <li><button type="button" data-do="tidy">Tidy Up the Windows</button></li>
+                <li><button type="button" data-do="restart">Restart</button></li>
+            </ul>
+        </div>
+        <div class="menu wide">
+            <button type="button" aria-expanded="false">Pretend Displays</button>
+            <ul>
+                <li><button type="button" data-display="640 480" aria-pressed="false">640 × 480</button></li>
+                <li><button type="button" data-display="800 600" aria-pressed="false">800 × 600</button></li>
+                <li><button type="button" data-display="1024 768" aria-pressed="false">1024 × 768</button></li>
+                <li><button type="button" data-display="" aria-pressed="true">The Real Display</button></li>
+            </ul>
+        </div>
+        <time id="clock"></time>
+    </div>
+
+    <!-- The windows. "--x" and "--y" say where each one starts, and "--w" and "--h" how big it is. -->
+    <div id="desktop">
+        <section class="win" id="win-menu" aria-label="Debug menu" style="--x: 43%; --y: 45%; --w: 540px">
+            <h2>Debug menu</h2>
+            <div class="text">
+                <p>What’s in the app’s own Debug menu:</p>
+                <ul>
+                    <li><strong>Show Live Log</strong></li>
+                    <li><strong>Pretend Displays.</strong> Plugs in a monitor that doesn’t exist, or unplugs
+                        one that does. No crawling under the desk.</li>
+                    <li><strong>Show Permission Screen</strong></li>
+                    <li><strong>Language</strong></li>
+                    <li><strong>Reset All Settings and Start Again.</strong> The big red button.</li>
+                </ul>
+            </div>
+            <p class="info">5 items</p>
+        </section>
+
+        <section class="win" id="win-log" aria-label="The app’s live log" style="--x: 5%; --y: 49%; --w: 500px">
+            <h2>The app’s live log</h2>
+            <div class="photo">
+                <picture>
+                    <source srcset="images/debug-log-dark.png" media="(prefers-color-scheme: dark)">
+                    <img src="images/debug-log-light.png" alt="The Live Log window of the app, with a line for every scan and every resize.">
+                </picture>
+            </div>
+            <p class="info">What it asked for, and what it got. Never the titles of your windows.</p>
+        </section>
+
+        <section class="win" id="win-page" aria-label="Live log of this page" style="--x: 41%; --y: 5%; --w: 600px; --h: 290px">
+            <h2>Live log of this page</h2>
+            <!-- "debug.js" writes real things about this page here. -->
+            <ol id="log" tabindex="0"></ol>
+            <p class="info">Drag a window’s corner and watch. Nothing leaves your browser.</p>
+        </section>
+
+        <section class="win" id="win-readme" aria-label="Read Me" style="--x: 3%; --y: 4%; --w: 500px">
+            <h2>Read Me</h2>
+            <div class="text">
+                <img src="images/debug-icon.png" width="80" height="80" alt="">
+                <h3 id="found" tabindex="-1">You clicked the π.</h3>
+                <p>Welcome to the debug side. This is where <strong>Resize Windows Dev</strong> lives, the
+                    copy that’s used to build the app. None of it is in the app that people get.</p>
+                <p>These windows work. Drag them by the title, resize them by the corner, or pretend you
+                    have a different display.</p>
+                <p><button type="button" data-do="leave">Turn the page back</button></p>
+            </div>
+        </section>
+    </div>
+
+    <!-- The icons on the desktop. -->
+    <button class="icon" type="button" data-do="tidy"><i class="disk"></i>Resize Dev HD</button>
+    <button class="icon trash" type="button" data-do="trash"><i class="bin"></i>Trash</button>
+
+    <!-- A message in the middle of the screen. "debug.js" fills it in. -->
+    <dialog id="alert">
+        <b aria-hidden="true">π</b>
+        <p id="message"></p>
+        <form method="dialog"><button>OK</button></form>
+    </dialog>
+
+    <!-- The black screen while the old computer starts. -->
+    <pre id="boot" hidden></pre>
+</div>
+</div>
+
+<a id="pi" href="#debug" aria-label="Pi, turns the page over">π</a>
 
 </body>
 </html>
