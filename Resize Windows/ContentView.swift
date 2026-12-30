@@ -31,7 +31,13 @@ struct ContentView: View {
                         .frame(maxHeight: .infinity)
                         .toolbar { TitleToolbar(window: model.selectedWindow) }
                 }
-                .task { await model.watchWindows() }
+                .task {
+                    await model.watchWindows {
+                        // Is our window open and not completely covered?
+                        // Not `NSApp.occlusionState`, which also counts the menu bar icon.
+                        NSApp.contentWindow?.occlusionState.contains(.visible) ?? false
+                    }
+                }
             } else {
                 // Not allowed yet: explain what to do, and keep checking until it is.
                 PermissionView()

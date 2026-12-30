@@ -2,7 +2,8 @@
 
 ```
 Resize Windows/
-  MyApp.swift         The app, its main window, menu bar entry and Dock icon.
+  MyApp.swift         The app, its main window and Dock icon.
+  MenuBarController.swift  The menu bar icon, and opening and closing its pop-up.
   AppModel.swift      State shared by the views.
   ContentView.swift   Switches between the permission screen and the window list.
   Views/              The other SwiftUI views.
@@ -19,9 +20,15 @@ Resize WindowsTests/  Unit tests, hosted by the app.
 3. Choosing a size calls `AppModel.resizeSelectedWindow(to:)`, which reports the resulting size.
 
 `AppModel` depends on the `WindowManaging` protocol, so the UI doesn't know about the Accessibility
-API. The menu bar entry can share the same `AppModel` once it offers more than Open and Quit.
+API. The main window and the menu bar pop-up share one `AppModel`, so a window picked in one is also
+picked in the other.
 
 ## Decisions
+
+**An `NSStatusItem` with its own panel instead of `MenuBarExtra`.** `MenuBarExtra` has no way to make
+its window grow out of the icon. The panel is transparent and larger than the pop-up, so SwiftUI can
+animate size and shape without resizing a window. On macOS 27 it opens and closes through the status
+item's expanded interface session.
 
 **Accessibility API for listing as well as resizing.** `CGWindowListCopyWindowInfo` would also see
 windows on other Spaces, but it needs Screen Recording access to give titles, and it can't resize.

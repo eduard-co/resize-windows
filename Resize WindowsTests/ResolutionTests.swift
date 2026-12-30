@@ -79,4 +79,16 @@ final class ResolutionTests: XCTestCase {
         // Too wide.
         XCTAssertFalse(Resolution(1600, 800).fits(in: available))
     }
+
+    /// The pop-up starts on the shape that the window already has.
+    func testClosestRatio() {
+        // Sizes from the lists belong to their own list, even if the shape isn't exact.
+        for ratio in AspectRatio.allCases {
+            for size in ratio.resolutions { XCTAssertEqual(AspectRatio.closest(to: size), ratio) }
+        }
+        XCTAssertEqual(AspectRatio.closest(to: Resolution(1000, 751)), .fourThree)
+        XCTAssertEqual(AspectRatio.closest(to: Resolution(1000, 624)), .sixteenTen)
+        XCTAssertEqual(AspectRatio.closest(to: Resolution(3000, 500)), .sixteenNine)
+        XCTAssertEqual(AspectRatio.closest(to: Resolution(500, 2000)), .fourThree)
+    }
 }

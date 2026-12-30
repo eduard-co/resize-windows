@@ -83,21 +83,8 @@ struct ResolutionPickerView: View {
             .accessibilityElement(children: .combine)
 
             // A "blocker" is a reason why the window can't be resized. Most windows have none.
-            // "fixedSize" gives the text as many lines as it needs, so that it is never cut off.
             if let blocker = window.resizeBlocker {
-                Label {
-                    if blocker == .fullScreen {
-                        Text("Leave full screen first, then pick a size.")
-                    } else {
-                        Text(blocker.localizedDescription)
-                    }
-                } icon: {
-                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(12)
-                .background(
-                    .orange.opacity(0.14), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                ResizeBlockerView(blocker: blocker)
             } else {
                 CustomResolutionView(window: window, hovered: $hovered)
             }
@@ -116,10 +103,7 @@ struct ResolutionPickerView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     // The top of the column: a small rectangle with that shape, and its name.
                     HStack(spacing: 7) {
-                        RoundedRectangle(cornerRadius: 2)
-                            .strokeBorder(.secondary, lineWidth: 1.3)
-                            .frame(width: 16, height: 16 / ratio.value)
-                            .accessibilityHidden(true)
+                        RatioSymbol(ratio: ratio)
 
                         Text(ratio.rawValue).font(.headline).accessibilityAddTraits(.isHeader)
                     }
@@ -194,13 +178,8 @@ struct ResolutionPickerView: View {
     /// Works out where the window would end up. A "CGRect" is a rectangle: a position and a size.
     /// "nil" means nothing, so in that case the picture shows only the window as it is now.
     private var target: CGRect? {
-        guard window.resizeBlocker == nil, let previewed, previewed != Resolution(window.size),
-            let display = window.display
-        else { return nil }
-
-        return ScreenGeometry.frame(
-            for: previewed.size, near: window.frame.origin, in: display.visibleFrame,
-            centered: model.centersWindows)
+        guard let previewed else { return nil }
+        return window.frame(resizedTo: previewed, centered: model.centersWindows)
     }
 
     /// The bottom line: what just happened, or a hint, and what the arrows mean.
@@ -279,6 +258,44 @@ private struct WindowTitle: View {
         }
         .frame(maxWidth: 420, alignment: .leading)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// A small rectangle with the shape of 4:3, 16:9 or 16:10.
+struct RatioSymbol: View {
+    /// Which shape to draw.
+    let ratio: AspectRatio
+
+    /// Every rectangle is 16 wide. The shape decides how tall it is.
+    var body: some View {
+        RoundedRectangle(cornerRadius: 2)
+            .strokeBorder(.secondary, lineWidth: 1.3)
+            .frame(width: 16, height: 16 / ratio.value)
+            .accessibilityHidden(true)
+    }
+}
+
+/// An orange box that says why a window can't be resized.
+struct ResizeBlockerView: View {
+    /// The reason.
+    let blocker: WindowError
+
+    /// A warning sign with the text beside it. "fixedSize" gives the text as many lines as it
+    /// needs, so that it is never cut off.
+    var body: some View {
+        Label {
+            if blocker == .fullScreen {
+                Text("Leave full screen first, then pick a size.")
+            } else {
+                Text(blocker.localizedDescription)
+            }
+        } icon: {
+            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(12)
+        .background(
+            .orange.opacity(0.14), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }
 

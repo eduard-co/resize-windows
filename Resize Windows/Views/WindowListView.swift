@@ -72,7 +72,7 @@ private struct WindowRow: View {
                     .lineLimit(1)
                     .truncationMode(.middle)
 
-                Text(details)
+                Text(window.summary)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -92,20 +92,25 @@ private struct WindowRow: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// The smaller line, such as "Safari · 1280 × 800". Read "a ? b : c" as "if a, then b,
-    /// otherwise c".
-    private var details: String {
-        let state =
-            window.isFullScreen
-            ? String(localized: "Full screen")
-            : window.isMinimized ? String(localized: "Minimized") : Resolution(window.size).label
-        return "\(window.appName) · \(state)"
-    }
-
     /// The name of a symbol for a window that is full screen or minimized. Other windows get none.
     private var stateSymbol: String? {
         if window.isFullScreen { return "rectangle.inset.filled" }
         return window.isMinimized ? "minus.rectangle" : nil
+    }
+}
+
+/// An "extension" adds something new to code that already exists. The menu bar pop-up uses this
+/// too.
+extension WindowInfo {
+    /// A short line about the window, such as "Safari · 1280 × 800". Read "a ? b : c" as "if a,
+    /// then b, otherwise c".
+    var summary: String {
+        let state =
+            isFullScreen
+            ? String(localized: "Full screen")
+            : isMinimized ? String(localized: "Minimized") : Resolution(size).label
+
+        return "\(appName) · \(state)"
     }
 }
 

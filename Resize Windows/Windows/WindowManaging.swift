@@ -63,6 +63,16 @@ nonisolated struct WindowInfo: Identifiable, Hashable, Sendable {
         display.map { !resolution.fits(in: $0.visibleFrame.size) } ?? false
     }
 
+    /// Where the window would be with another size, or nil (nothing) if it wouldn't change.
+    func frame(resizedTo resolution: Resolution, centered: Bool) -> CGRect? {
+        // "guard" stops here if the window can't be resized, already has that size, or is on a
+        // display we don't know.
+        guard resizeBlocker == nil, resolution != Resolution(size), let display else { return nil }
+
+        return ScreenGeometry.frame(
+            for: resolution.size, near: frame.origin, in: display.visibleFrame, centered: centered)
+    }
+
     /// Why the window can't be resized, if it can't.
     /// If nothing stands in the way, the answer is "nil", which means "nothing".
     var resizeBlocker: WindowError? {

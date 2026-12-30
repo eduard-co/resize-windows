@@ -5,7 +5,6 @@
 // one and show what they find. It doesn't touch other apps' windows either: it asks the "window
 // manager" in the Windows folder to do that. So this file sits in the middle, between the two.
 
-import AppKit
 import Combine
 import Foundation
 
@@ -106,14 +105,13 @@ final class AppModel: ObservableObject {
 
     /// Looks for windows again every second, so that the list is always right.
     /// Keeps the list up to date until cancelled. Pauses while nobody can see it.
-    func watchWindows() async {
+    ///
+    /// The main window and the menu bar pop-up each run this. "isVisible" is a question that they
+    /// answer themselves: can anyone see you right now?
+    func watchWindows(while isVisible: () -> Bool) async {
         while !Task.isCancelled {
-            // Can anyone see our window right now, or is it closed or completely covered?
-            // Not `NSApp.occlusionState`, which also counts the menu bar icon.
-            let isVisible = NSApp.contentWindow?.occlusionState.contains(.visible) ?? false
-
             // Don't look in the middle of a resize: the window would have a halfway size.
-            if isVisible, !isResizing { await refresh() }
+            if isVisible(), !isResizing { await refresh() }
             try? await Task.sleep(nanoseconds: 1_000_000_000)
         }
     }

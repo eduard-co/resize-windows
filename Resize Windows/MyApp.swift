@@ -1,12 +1,14 @@
 // START HERE. This is where the app begins when someone opens it.
 //
-// The file has three parts:
-//   1. MyApp describes what the app is made of: one window and one menu bar icon.
-//   2. AppDelegate reacts to things macOS tells the app, such as "you have finished starting".
-//   3. A small helper at the end finds the app's own window.
+// The file has four parts:
+//   1. MyApp describes the app's window and the menus at the top of the screen.
+//   2. MainWindowContent is what goes inside that window.
+//   3. AppDelegate reacts to things macOS tells the app, such as "you have finished starting". It
+//      also creates the icon in the menu bar.
+//   4. A small helper at the end finds the app's own window.
 //
 // A good reading order after this file: AppModel.swift (what the app remembers and does), then
-// ContentView.swift (what the window shows).
+// ContentView.swift (what the window shows). MenuBarController.swift runs the menu bar icon.
 
 // "import" borrows ready-made code, so we don't have to write it ourselves.
 // AppKit is Apple's older toolbox for Mac apps, and SwiftUI is the newer one for drawing screens.
@@ -20,18 +22,14 @@ struct MyApp: App {
     /// Connects the AppDelegate further down, so that macOS can tell it what is going on.
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
-    /// The app's memory: the list of windows, which one is picked, and so on.
-    /// "@StateObject" creates it once and keeps it for as long as the app runs.
-    @StateObject private var model = AppModel()
-
     /// The parts of the app that people can see. SwiftUI reads this and puts them on the screen.
     var body: some Scene {
-        // Part one: the main window, with its title and a name the code can find it by.
+        // The main window, with its title and a name the code can find it by.
         Window("Resize Windows", id: Self.mainWindowID) {
-            ContentView()
+            MainWindowContent(appDelegate: appDelegate)
 
                 // Hands the app's memory to everything inside the window.
-                .environmentObject(model)
+                .environmentObject(appDelegate.model)
         }
 
         // The window can only get the sizes that ContentView allows: any height, but one width.
@@ -45,18 +43,28 @@ struct MyApp: App {
         .windowToolbarStyle(.unified(showsTitle: false))
 
         // The menus at the top of the screen, next to the Apple logo.
-        .commands { AppCommands(model: model) }
-
-        // Part two: the small icon at the top right of the screen, near the clock.
-        // "macwindow" is the name of a picture that comes with macOS.
-        MenuBarExtra("Resize Windows", systemImage: "macwindow") {
-            MenuBarMenu()
-        }
+        .commands { AppCommands(model: appDelegate.model) }
     }
 
     /// The main window's name inside the code. People never see it.
     /// It is written down once, so that every place that needs it uses exactly the same word.
     static let mainWindowID = "main"
+}
+
+/// What goes inside the main window. It also shows the rest of the app how to open this window
+/// again, because only something inside a SwiftUI window can ask SwiftUI for that.
+private struct MainWindowContent: View {
+    /// The AppDelegate further down, which remembers how to open the window.
+    let appDelegate: AppDelegate
+
+    /// A tool that SwiftUI lends us for opening one of the app's windows.
+    @Environment(\.openWindow) private var openWindow
+
+    /// The real contents are in ContentView.swift. "onAppear" runs when they come on the screen.
+    var body: some View {
+        ContentView()
+            .onAppear { appDelegate.reopenWindow = { openWindow(id: MyApp.mainWindowID) } }
+    }
 }
 
 /// Keeps the app running in the menu bar, with a Dock icon only while its window is visible.
@@ -66,6 +74,18 @@ struct MyApp: App {
 ///
 /// A "class" is like a struct, except that everyone who uses it shares the same one.
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    /// The app's memory: the list of windows, which one is picked, and so on.
+    /// The main window and the menu bar pop-up both use this one.
+    let model = AppModel()
+
+    /// The code that opens the main window again. The "?" means that it can be missing, which it
+    /// is until that window has been on the screen once.
+    var reopenWindow: (() -> Void)?
+
+    /// The menu bar icon with its pop-up. It is kept here because it disappears when nobody keeps
+    /// it.
+    private var menuBar: MenuBarController?
+
     /// Runs just before the app has finished starting.
     /// Removes the menu items macOS adds by itself that make no sense here.
     func applicationWillFinishLaunching(_ notification: Notification) {
@@ -119,7 +139,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Run it once right away too, so that everything is correct from the start.
         updateApp()
 
+        // Put the icon in the menu bar, and tell it what "Open Resize Windows" has to do.
+        // "[weak self]" means: use this AppDelegate if it still exists, but don't keep it alive.
+        menuBar = MenuBarController(model: model) { [weak self] in self?.openMainWindow() }
+
         // Bring the app in front of the other apps.
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    /// Shows the main window and brings it to the front.
+    private func openMainWindow() {
+        // Without a Dock icon the app can't fully come to the front, so bring that back first.
+        NSApp.setActivationPolicy(.regular)
+
+        // If the whole app was hidden, show it again. "nil" means "nothing": macOS allows us to
+        // say who is asking, and we have nothing to say there.
+        NSApp.unhide(nil)
+
+        // Open the main window, or go to it if it is already open.
+        if let reopenWindow {
+            reopenWindow()
+        } else {
+            // Does the same as opening the app again in Finder, which shows its window.
+            NSWorkspace.shared.open(Bundle.main.bundleURL)
+        }
+
+        // If the window was shrunk into the Dock, bring it back out.
+        NSApp.contentWindow?.deminiaturize(nil)
+
+        // Finally, put the app in front of all the others.
         NSApp.activate(ignoringOtherApps: true)
     }
 

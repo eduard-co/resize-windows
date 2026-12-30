@@ -14,6 +14,15 @@ struct PermissionView: View {
     private static let settingsURL = URL(
         string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!
 
+    /// Opens that page. "static" lets the menu bar pop-up use this too, without this screen.
+    static func openSettings() {
+        // Adds the app to the list, so there is a switch to turn on.
+        AccessibilityPermission.request()
+
+        // Then open the page with that list.
+        NSWorkspace.shared.open(settingsURL)
+    }
+
     /// What is on the screen.
     var body: some View {
         // A "VStack" puts things below each other. Here: the explanation, then the button.
@@ -29,13 +38,7 @@ struct PermissionView: View {
             )
 
             // The text is what people see. The code between { and } runs when they click it.
-            Button("Open System Settings") {
-                // Adds the app to the list, so there is a switch to turn on.
-                AccessibilityPermission.request()
-
-                // Then open the page with that list.
-                NSWorkspace.shared.open(Self.settingsURL)
-            }
+            Button("Open System Settings") { Self.openSettings() }
 
             // Make the button big and colorful, because it is the one thing to do here.
             .buttonStyle(.borderedProminent)

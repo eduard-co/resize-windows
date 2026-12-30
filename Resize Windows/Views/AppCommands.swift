@@ -1,7 +1,7 @@
 // This file adds to the menus at the top of the screen, next to the Apple logo. The app gets its
 // own "Resize" menu, with the same sizes as the main window, and two links under "Help".
 //
-// The menu behind the small icon near the clock is a different one. See MenuBarMenu.swift.
+// The small icon near the clock opens something else. See MenuBarController.swift.
 
 import SwiftUI
 

@@ -26,9 +26,6 @@ struct DisplayPreview: View {
     /// True for people who asked their Mac to avoid moving things around.
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// The accent color as the Mac uses it for selected rows, which is a bit darker.
-    private static let strongAccent = Color(nsColor: .selectedContentBackgroundColor)
-
     /// The whole picture, drawn from back to front.
     var body: some View {
         // "GeometryReader" tells us how much room the picture gets. The lines after its closing
@@ -62,7 +59,7 @@ struct DisplayPreview: View {
                 if let target {
                     // Two colors, to stand out from both the desktop and the window.
                     outline.strokeBorder(.white, lineWidth: 3)
-                        .overlay(outline.strokeBorder(Self.strongAccent, lineWidth: 1.5))
+                        .overlay(outline.strokeBorder(Color.strongAccent, lineWidth: 1.5))
                         .placed(at: local(target, scale))
 
                     label(for: target).placed(
@@ -93,7 +90,7 @@ struct DisplayPreview: View {
     /// The small tag with the new size in it.
     private func label(for target: CGRect) -> some View {
         // The thin layer of black makes white text readable on every accent color, even yellow.
-        let background = Self.strongAccent.overlay(.black.opacity(0.3))
+        let background = Color.strongAccent.overlay(.black.opacity(0.3))
 
         return Text(Resolution(target.size).label)
             .font(.caption.weight(.semibold))
@@ -156,6 +153,12 @@ extension Display {
     }
 }
 
+/// A color that the preview and the menu bar pop-up share.
+extension Color {
+    /// The accent color as the Mac uses it for selected rows, which is a bit darker.
+    static let strongAccent = Color(nsColor: .selectedContentBackgroundColor)
+}
+
 /// A tiny made-up window: three colored buttons and a few lines that stand for text.
 private struct MiniatureWindow: View {
     /// Windows in full screen have no round corners.
@@ -180,6 +183,10 @@ private struct MiniatureWindow: View {
                 .padding(8)
             }
             .clipShape(RoundedRectangle(cornerRadius: isFullScreen ? 0 : 7, style: .continuous))
+
+            // Turn it into one flat picture. Otherwise the glass of the menu bar pop-up makes the
+            // three buttons almost white in dark mode.
+            .drawingGroup()
             .shadow(color: .black.opacity(0.25), radius: 5, y: 3)
     }
 

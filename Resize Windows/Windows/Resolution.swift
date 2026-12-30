@@ -39,6 +39,18 @@ nonisolated enum AspectRatio: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    /// The shape that a size belongs to, or the most similar one.
+    static func closest(to size: Resolution) -> AspectRatio {
+        // 1366 × 768 is sold as 16:9 without being exactly that. So first look for the size in the
+        // lists below.
+        if let exact = allCases.first(where: { $0.resolutions.contains(size) }) { return exact }
+
+        // If it isn't there, divide the width by the height and see which shape comes closest.
+        // "abs" makes a difference positive, and "max" prevents dividing by zero.
+        let shape = Double(size.width) / Double(max(size.height, 1))
+        return allCases.min { abs($0.value - shape) < abs($1.value - shape) } ?? .sixteenNine
+    }
+
     /// The ready-made sizes offered for this shape, smallest first.
     /// The square brackets make a list.
     var resolutions: [Resolution] {
