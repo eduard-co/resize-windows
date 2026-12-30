@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<!--
+    The landing page of Resize Windows: https://eduard-co.github.io/resize-windows
+
+    This file holds the words and the pictures. "style.css" says how they look, and "script.js" runs
+    the small display that visitors can try. Nothing here comes from another website, so visiting the
+    page tells nobody else about it.
+
+    How to change the page is explained in CONTRIBUTING.md, under "Landing page".
+-->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>Resize Windows for Mac</title>
+    <meta name="description" content="A small Mac app that gives any open window an exact size. Pick a window, pick a size, done.">
+
+    <!-- The colours that the browser itself uses around the page, for light and for dark. -->
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#a5d8ff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0a1a44" media="(prefers-color-scheme: dark)">
+
+    <!-- What chat apps and social networks show when someone shares the link. -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://eduard-co.github.io/resize-windows/">
+    <meta property="og:title" content="Resize Windows for Mac">
+    <meta property="og:description" content="Give any open window an exact size.">
+    <meta property="og:image" content="https://eduard-co.github.io/resize-windows/images/share.png">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="canonical" href="https://eduard-co.github.io/resize-windows/">
+    <link rel="icon" href="images/icon.png">
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+<!-- The blue part at the top. -->
+<header class="hero">
+    <nav class="wrap">
+        <a class="name" href="#top"><img src="images/icon.png" width="36" height="36" alt="">Resize Windows</a>
+        <a class="wide" href="#try">Try it</a>
+        <a class="wide" href="#menu-bar">Features</a>
+        <a href="https://github.com/eduard-co/resize-windows">GitHub</a>
+    </nav>
+
+    <div class="wrap intro" id="top">
+        <h1>Give any Mac window an exact size</h1>
+        <p>Pick an open window, pick a size, and it’s done. Made for screenshots, screen recordings and
+            checking layouts.</p>
+        <p class="buttons">
+            <a class="button" href="#get">Get the app</a>
+            <a class="button quiet" href="#try">Try a size</a>
+        </p>
+        <p class="small">Early version. There’s no download yet, so you build it yourself in Xcode.</p>
+    </div>
+
+    <!-- "picture" shows the dark screenshot to people whose Mac is dark. -->
+    <picture class="wrap shot">
+        <source srcset="images/main-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="images/main-light.png" width="1880" height="1320" alt="The app’s window. On the left, a list of open windows. On the right, a small picture of the display with an outline of the new size, and all sizes in three columns.">
+    </picture>
+</header>
+
+<main>
+
+<!-- The small display that visitors can try. "script.js" fills in the sizes and moves the window. -->
+<section class="wrap" id="try">
+    <div class="head">
+        <h2>See where it lands before you click</h2>
+        <p>The app draws your display to scale. Point at a size and an outline shows where the window
+            will end up. It works here too.</p>
+    </div>
+
+    <div class="demo">
+        <div>
+            <div class="display" id="display" aria-hidden="true">
+                <i class="bar"></i>
+                <i class="window" id="window"><b></b><b></b><b></b><s></s><s></s><s></s></i>
+                <i class="outline" id="outline"><em id="tag"></em></i>
+            </div>
+            <div class="under">
+                <p id="status" role="status">1100 × 720</p>
+                <label><input type="checkbox" id="center" checked> Center windows when resizing</label>
+            </div>
+        </div>
+        <div>
+            <div class="sizes" id="sizes"></div>
+            <p class="small" id="note"></p>
+        </div>
+    </div>
+</section>
+
+<section class="blue" id="menu-bar">
+    <div class="wrap split">
+        <div>
+            <h2>Always in the menu bar</h2>
+            <p>Close the window and the app stays one click away. Its icon opens the list of windows.
+                Choose one, and you get the same preview and the sizes that fit your display.</p>
+            <p>The Dock icon is only there while the app’s window is open. Turn on <strong>Open at
+                login</strong> and it starts quietly, with nothing but the menu bar icon.</p>
+        </div>
+        <div class="popups">
+            <picture>
+                <source srcset="images/popup-list-dark.png" media="(prefers-color-scheme: dark)">
+                <img src="images/popup-list-light.png" loading="lazy" alt="The menu bar pop-up with a list of open windows.">
+            </picture>
+            <picture>
+                <source srcset="images/popup-window-dark.png" media="(prefers-color-scheme: dark)">
+                <img src="images/popup-window-light.png" loading="lazy" alt="The pop-up after choosing a window: a picture of the display, and the sizes under it.">
+            </picture>
+        </div>
+    </div>
+</section>
+
+<!-- Three drawings of a desk. "use" repeats the shapes that are written down once at the start. -->
+<section class="wrap" id="displays">
+    <div class="head">
+        <h2>Unplug your monitor. Your windows know where to go.</h2>
+        <p>Turn on <strong>Remember windows per display</strong> and every set of displays gets its own
+            layout. Unplug the monitor and your windows return to their places on the MacBook. Plug it
+            back in and they go back to the monitor.</p>
+    </div>
+
+    <svg width="0" height="0" aria-hidden="true">
+        <symbol id="macbook" viewBox="0 0 150 100" overflow="visible">
+            <rect class="case" x="12" width="126" height="84" rx="6"/>
+            <rect class="screen" x="16" y="4" width="118" height="76" rx="3"/>
+            <path class="metal" d="M0 84h150v3q0 6-8 6H8q-8 0-8-6z"/>
+        </symbol>
+        <symbol id="monitor" viewBox="0 0 220 170" overflow="visible">
+            <path class="metal" d="M92 128h36v34h16v6H76v-6h16z"/>
+            <rect class="case" width="220" height="132" rx="7"/>
+            <rect class="screen" x="5" y="5" width="210" height="122" rx="3"/>
+        </symbol>
+    </svg>
+
+    <div class="desks">
+        <figure>
+            <svg viewBox="0 0 400 190" role="img" aria-label="A MacBook with two windows that overlap.">
+                <use href="#macbook" x="125" y="86" width="150" height="100"/>
+                <rect class="one" x="147" y="97" width="78" height="54" rx="4"/>
+                <rect class="two" x="195" y="111" width="58" height="48" rx="4"/>
+            </svg>
+            <figcaption>MacBook alone</figcaption>
+        </figure>
+        <figure>
+            <svg viewBox="0 0 400 190" role="img" aria-label="A monitor with two windows side by side.">
+                <use href="#monitor" x="90" y="16" width="220" height="170"/>
+                <rect class="one" x="102" y="32" width="112" height="98" rx="4"/>
+                <rect class="two" x="222" y="32" width="76" height="98" rx="4"/>
+            </svg>
+            <figcaption>Monitor alone</figcaption>
+        </figure>
+        <figure>
+            <svg viewBox="0 0 400 190" role="img" aria-label="A MacBook and a monitor, with one window on each.">
+                <use href="#macbook" x="4" y="90" width="150" height="100"/>
+                <use href="#monitor" x="176" y="16" width="220" height="170"/>
+                <rect class="two" x="30" y="101" width="98" height="62" rx="4"/>
+                <rect class="one" x="206" y="34" width="160" height="96" rx="4"/>
+            </svg>
+            <figcaption>Both together</figcaption>
+        </figure>
+    </div>
+    <p class="small">Layouts are kept until you quit the app.</p>
+</section>
+
+<section class="tint" id="safari">
+    <div class="wrap split">
+        <!-- A drawing of a Safari window, with the page marked. -->
+        <div class="browser" role="img" aria-label="A browser window. The web page inside it is marked as exactly 1280 × 720. The bar above it is not counted.">
+            <i><b></b><b></b><b></b><span></span></i>
+            <strong>1280 × 720</strong>
+        </div>
+        <div>
+            <h2>In Safari, size the page itself</h2>
+            <p>A window that is 1280 wide and 720 tall leaves less than that for the website, because
+                Safari’s bars take their share. The app comes with a Safari button that adds exactly
+                that share, so the page gets the size you picked.</p>
+            <p class="small">This is the newest part and it’s still being tested. It needs Safari 18.4 or
+                later and works at 100% zoom. If Safari doesn’t list it, allow unsigned extensions in
+                Safari’s settings.</p>
+        </div>
+    </div>
+</section>
+
+<section class="wrap" id="more">
+    <h2>Good to know</h2>
+    <dl>
+        <div><dt>It makes no network requests</dt>
+            <dd>What the app sees stays on your Mac. It saves only its own settings.</dd></div>
+        <div><dt>It asks for Accessibility access</dt>
+            <dd>macOS requires that before any app can see and resize other apps’ windows.</dd></div>
+        <div><dt>Any size, not only the list</dt>
+            <dd>Type your own width and height. The app remembers the last one you used.</dd></div>
+        <div><dt>It tells you what really happened</dt>
+            <dd>Some apps have a smallest or largest size. You always see the size the window got.</dd></div>
+        <div><dt>Sizes are in points</dt>
+            <dd>On a Retina display, a 1280 × 720 window makes a screenshot of 2560 × 1440 pixels.</dd></div>
+        <div><dt>English and Romanian</dt>
+            <dd>The app follows the language and the accent color of your Mac.</dd></div>
+    </dl>
+</section>
+
+<section class="blue" id="get">
+    <div class="wrap split">
+        <div>
+            <h2>Get the app</h2>
+            <p>There’s no ready-made download yet. The code is public on GitHub, and Xcode turns it into
+                an app on your own Mac.</p>
+            <p>You need <strong>Xcode 27</strong> or later. The app runs on <strong>macOS 26</strong>
+                or later. So far it has only been tested on macOS 27.</p>
+            <p class="buttons">
+                <a class="button" href="https://github.com/eduard-co/resize-windows">Open on GitHub</a>
+            </p>
+        </div>
+        <ol>
+            <li>Clone the repository and open <strong>Resize Windows.xcodeproj</strong> in Xcode.</li>
+            <li>Under <strong>Signing &amp; Capabilities</strong>, choose your own team for every
+                target.</li>
+            <li>Press <strong>Run</strong>.</li>
+            <li>Click <strong>Open System Settings</strong> in the app and turn on Resize Windows under
+                Accessibility.</li>
+        </ol>
+    </div>
+</section>
+
+</main>
+
+<footer class="wrap">
+    <a href="https://github.com/eduard-co/resize-windows/blob/main/CHANGELOG.md">What’s new</a>
+    <a href="https://github.com/eduard-co/resize-windows/issues">Plans and problems</a>
+    <a href="https://github.com/eduard-co/resize-windows#good-to-know">Known limits</a>
+    <span>Mac, macOS and Safari are trademarks of Apple Inc.</span>
+</footer>
+
+</body>
+</html>

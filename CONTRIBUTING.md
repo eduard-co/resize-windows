@@ -63,6 +63,34 @@ language to `LocalizationTests`.
 The Safari button's text is in `Safari Extension/Resources/_locales`, with one folder per language.
 Add new text to every folder; a test compares them.
 
+## Landing page
+
+The page at <https://eduard-co.github.io/resize-windows> is the folder `website/site`: plain HTML, CSS
+and JavaScript, without a build step. Open `index.html` in a browser to see it. A push to `main` that
+changes it also publishes it.
+
+Update the page in the same commit as the app when you:
+
+- add, change or remove something that the page describes;
+- change the sizes: `script.js` has its own copy;
+- change the oldest supported macOS or Xcode;
+- change how the main window or the menu bar pop-up looks: retake the screenshots.
+
+The screenshots show the real app with made-up windows, so that nobody's own windows end up online.
+This builds a separate demo copy, shows it for a moment, and replaces the pictures in
+`website/site/images`:
+
+```sh
+website/screenshots/take-screenshots.sh
+```
+
+A test compares the page's sizes and macOS version with the app and looks for missing pictures. It
+also runs before each publish. If it fails, the old page stays online.
+
+```sh
+node --test "website/"*.mjs
+```
+
 ## Comments
 
 Comments are written for someone who knows only the very basics of programming:

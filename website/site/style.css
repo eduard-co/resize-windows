@@ -1,0 +1,267 @@
+/*
+    How the landing page looks: colours, sizes and places. The words are in "index.html".
+
+    A rule names a part of the page and says what it looks like. ".hero" means: everything in
+    "index.html" with class="hero". The blues come from the app's icon.
+*/
+
+/* Colours with a name, so that each is written down once. "light-dark(a, b)" uses the first one on a
+   light Mac and the second on a dark one. */
+:root {
+    color-scheme: light dark;
+    --page: light-dark(#ffffff, #0b0f1a);
+    --tint: light-dark(#e3f2ff, #101a33);
+    --ink: light-dark(#0a1f4f, #eef4ff);
+    --soft: light-dark(#44567f, #a9b7d8);
+    --line: light-dark(#d3e2f5, #26355a);
+    --blue: light-dark(#2458e6, #7db0ff);
+}
+
+/* These also let the preview of the page be switched by hand. */
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+
+/* "border-box" counts padding as part of a width, which makes sizes easier to reason about. */
+* { box-sizing: border-box; min-width: 0; }
+
+html { scroll-behavior: smooth; }
+
+/* On a Mac, "system-ui" is the same lettering that the app uses. */
+body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overflow-x: clip;
+}
+
+h1, h2 { margin: 0; font-weight: 700; letter-spacing: -.025em; line-height: 1.08; text-wrap: balance; }
+h1 { font-size: clamp(36px, 5.6vw, 64px); }
+h2 { font-size: clamp(28px, 3.6vw, 42px); }
+p { margin: 16px 0 0; max-width: 62ch; text-wrap: pretty; }
+a { color: inherit; }
+img { display: block; max-width: 100%; height: auto; }
+.small { font-size: 14.5px; color: var(--soft); }
+
+/* Keeps the contents in the middle, with room on both sides. */
+.wrap { width: min(1160px, 100% - 40px); margin-inline: auto; }
+section { padding-block: clamp(64px, 9vw, 120px); }
+section .wrap { width: min(1160px, 100% - 40px); }
+.head { max-width: 760px; }
+
+/* Shows clearly where you are when you move through the page with the Tab key. */
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 6px; }
+
+
+/* The blue part at the top
+   ------------------------ */
+
+.hero {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    background: linear-gradient(
+        light-dark(#b4e0ff, #0a1a44), light-dark(#64b5fb, #143089) 48%, light-dark(#2a5cee, #2350d8));
+}
+
+/* Two sheets of glass that grow from the top left corner, like in the icon. */
+.hero::before, .hero::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -40px;
+    left: -40px;
+    border: 2px solid light-dark(rgb(255 255 255 / .6), rgb(160 200 255 / .18));
+    background: light-dark(rgb(255 255 255 / .2), rgb(120 170 255 / .07));
+}
+.hero::before { width: 88%; height: 80%; border-radius: 0 0 130px; }
+.hero::after { width: 66%; height: 52%; border-radius: 0 0 100px; }
+
+nav { display: flex; align-items: center; gap: 8px 26px; padding-block: 18px; font-size: 16px; }
+nav a { text-decoration: none; padding-block: 9px; font-weight: 500; }
+nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+nav .name { display: flex; align-items: center; gap: 10px; margin-inline-end: auto; font-weight: 650; }
+
+.intro { padding-top: clamp(32px, 3.4vw, 52px); }
+.intro h1 { max-width: 13em; }
+.intro p { font-size: clamp(18px, 1.8vw, 21px); max-width: 34em; }
+.intro .small { max-width: none; font-size: 15px; color: inherit; }
+
+.buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.button {
+    padding: 12px 22px;
+    border-radius: 14px;
+    background: light-dark(#0a1f4f, #ffffff);
+    color: light-dark(#ffffff, #0a1f4f);
+    font-size: 17px;
+    font-weight: 600;
+    text-decoration: none;
+}
+.button.quiet { background: light-dark(rgb(255 255 255 / .6), rgb(255 255 255 / .16)); color: var(--ink); }
+.button:hover { filter: brightness(1.12); }
+
+.shot { display: block; padding-block: clamp(32px, 4vw, 56px) clamp(40px, 6vw, 88px); }
+.shot img { width: min(100%, 1000px); margin-inline: auto; }
+
+
+/* The display that visitors can try
+   --------------------------------- */
+
+.demo { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; margin-top: 44px; align-items: start; }
+
+/* The dark frame around the screen. "script.js" sets the shape to that of the visitor's display. */
+.display {
+    position: relative;
+    aspect-ratio: 1728 / 1117;
+    overflow: clip;
+    border: 8px solid light-dark(#101623, #000);
+    outline: 1px solid var(--line);
+    border-radius: 18px;
+    background: linear-gradient(#8fd0fd, #4c93f7 45%, #2a5cee);
+}
+.display i { position: absolute; display: block; }
+.bar { inset: 0 0 auto; background: rgb(255 255 255 / .35); }
+.window, .outline { border-radius: 9px; transition: all .18s ease-out; }
+.window { padding: 9px; background: #fbfcff; box-shadow: 0 6px 18px rgb(8 28 84 / .35); overflow: clip; }
+
+/* The three buttons and the lines of pretend text. */
+.window b, .browser b { float: inline-start; width: 8px; height: 8px; margin-inline-end: 5px; border-radius: 50%; background: #ec6a5e; }
+b:nth-of-type(2) { background: #f4bf4f; }
+b:nth-of-type(3) { background: #61c554; }
+.window s { clear: both; float: inline-start; width: 42%; height: 7px; margin-top: 9px; border-radius: 4px; background: #a9c6fb; }
+.window s:nth-of-type(1) { margin-top: 14px; }
+.window s:nth-of-type(2) { width: 68%; background: #d3e2fd; }
+.window s:nth-of-type(3) { width: 55%; background: #d3e2fd; }
+
+.outline { border: 2px solid #fff; background: rgb(255 255 255 / .22); box-shadow: 0 0 0 1px #1d4fd8; opacity: 0; }
+.outline.on { opacity: 1; }
+.outline em {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    padding: 2px 8px;
+    border-radius: 7px;
+    background: #1743b8;
+    color: #fff;
+    font: 600 13px/1.5 system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.under { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px; margin-top: 16px; }
+.under p { margin: 0; font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.under label { display: flex; align-items: center; gap: 9px; min-height: 44px; font-size: 16px; }
+.under input { width: 18px; height: 18px; accent-color: #2458e6; }
+
+.sizes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.sizes div { padding: 8px 6px; border-radius: 16px; background: var(--tint); }
+.sizes h3 { margin: 0; padding: 4px 8px 6px; font-size: 16px; }
+.sizes button {
+    display: block;
+    width: 100%;
+    min-height: 36px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: inherit;
+    font: 15px system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    text-align: start;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.sizes button:hover { background: light-dark(#bcdcff, #24417f); }
+.sizes button[aria-pressed=true] { background: #2458e6; color: #fff; font-weight: 600; }
+.sizes .big { color: var(--soft); cursor: default; }
+
+
+/* The blue parts further down, the light blue one, and text next to a picture
+   --------------------------------------------------------------------------- */
+
+.blue { background: linear-gradient(light-dark(#2f66f0, #14308a), light-dark(#1f4fd6, #1b3fae)); color: #fff; }
+.blue :focus-visible { outline-color: #fff; }
+.blue .button { background: #fff; color: #0a1f4f; }
+.tint { background: var(--tint); }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 40px clamp(40px, 6vw, 88px); align-items: center; }
+
+.popups { display: flex; align-items: flex-start; gap: 20px; }
+.popups picture { flex: 1; }
+.popups img { width: 100%; }
+.popups picture + picture { margin-top: 56px; }
+
+ol { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+li { position: relative; padding-block: 16px; padding-inline-start: 54px; border-top: 1px solid rgb(255 255 255 / .3); }
+li:first-child { border: 0; }
+li::before {
+    counter-increment: step;
+    content: counter(step);
+    position: absolute;
+    inset-inline-start: 0;
+    top: 12px;
+    width: 34px;
+    border-radius: 11px;
+    background: rgb(255 255 255 / .2);
+    font-weight: 700;
+    line-height: 34px;
+    text-align: center;
+}
+
+/* The three desks. */
+.desks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 44px; }
+figure { margin: 0; padding: 26px 20px 18px; border-radius: 22px; background: var(--tint); text-align: center; }
+figure svg { display: block; width: 100%; }
+figcaption { margin-top: 16px; font-weight: 600; }
+.case { fill: light-dark(#17203a, #000); stroke: var(--line); }
+.screen { fill: #4c93f7; }
+.metal { fill: light-dark(#b3c0d6, #5b6a8c); }
+.one { fill: #fff; }
+.two { fill: #ffd166; }
+
+/* The drawing of a Safari window. */
+.browser { border-radius: 16px; background: light-dark(#fff, #2b3650); box-shadow: 0 16px 44px rgb(10 31 79 / .2); overflow: clip; }
+.browser i { display: flex; align-items: center; height: 52px; padding-inline: 18px; }
+.browser b { flex: none; width: 12px; height: 12px; margin-inline-end: 8px; }
+.browser span { width: 46%; height: 26px; margin: 0 auto; border-radius: 9px; background: light-dark(#e6edf8, #45526f); }
+.browser strong {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1280 / 720;
+    border: 3px solid #2458e6;
+    border-radius: 0 0 16px 16px;
+    background: light-dark(#cfe6ff, #17306b);
+    font-size: clamp(26px, 3.6vw, 42px);
+    font-variant-numeric: tabular-nums;
+}
+
+dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px 40px; margin: 40px 0 0; }
+dt { font-size: 19px; font-weight: 650; }
+dd { margin: 6px 0 0; color: var(--soft); }
+
+footer { display: flex; flex-wrap: wrap; gap: 6px 28px; padding-block: 34px; font-size: 15px; }
+footer a { padding-block: 6px; }
+footer span { margin-inline-start: auto; padding-block: 6px; color: var(--soft); }
+
+
+/* Smaller screens, such as phones and tablets. */
+@media (max-width: 900px) {
+    .demo, .split { grid-template-columns: minmax(0, 1fr); }
+    .browser { order: 1; }
+    dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+    .wide, .hero::after { display: none; }
+    .desks, dl { grid-template-columns: minmax(0, 1fr); }
+    .sizes { gap: 6px; }
+    .sizes div { padding-inline: 3px; }
+    .sizes h3 { padding-inline: 6px; }
+    .sizes button { min-height: 44px; padding: 0 6px; font-size: 13.5px; }
+    .popups { gap: 6px; margin-inline: -12px; }
+    footer span { margin-inline-start: 0; }
+}
+
+/* For people who asked their device to avoid moving things around. */
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .window, .outline { transition: none; }
+}
