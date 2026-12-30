@@ -15,19 +15,36 @@ actor AccessibilityWindowManager: WindowManaging {
     /// Has no public constant in the Accessibility headers.
     private static let fullScreenAttribute = "AXFullScreen"
 
-    private var elements: [WindowInfo.ID: AXUIElement] = [:]
+    private struct TrackedWindow {
+        let element: AXUIElement
+        /// Counts up with each window discovered.
+        let number: Int
+        let info: WindowInfo
+    }
+
+    private var tracked: [WindowInfo.ID: TrackedWindow] = [:]
+    private var lastNumber = 0
 
     func listWindows() async -> [WindowInfo] {
         let apps = await Self.runningApps()
         let displays = await Self.displays()
 
-        var found: [WindowInfo.ID: AXUIElement] = [:]
+        var found: [WindowInfo.ID: TrackedWindow] = [:]
         var windows: [WindowInfo] = []
         for app in apps {
             let appElement = AXUIElementCreateApplication(app.processID)
             AXUIElementSetMessagingTimeout(appElement, Self.messagingTimeout)
 
-            for element in appElement.windows {
+            var appWindows: [TrackedWindow] = []
+            guard let elements = appElement.windows else {
+                // Keep a busy app's windows in the list instead of dropping them for a moment.
+                let previous = tracked.filter { $0.value.info.processID == app.processID }
+                found.merge(previous) { _, new in new }
+                windows += previous.values.sorted { $0.number < $1.number }.map(\.info)
+                continue
+            }
+
+            for element in elements {
                 AXUIElementSetMessagingTimeout(element, Self.messagingTimeout)
                 guard
                     element.string(kAXRoleAttribute) == kAXWindowRole,
@@ -41,28 +58,34 @@ actor AccessibilityWindowManager: WindowManaging {
                         || element.string(kAXSubroleAttribute) == kAXStandardWindowSubrole
                 else { continue }
 
-                let id = elements.first { CFEqual($0.value, element) }?.key ?? UUID()
-                found[id] = element
-                windows.append(
-                    WindowInfo(
-                        id: id,
-                        processID: app.processID,
-                        appName: app.name,
-                        title: title,
-                        size: frame.size,
-                        availableSize: ScreenGeometry.display(for: frame, in: displays)?.size,
-                        isMinimized: element.bool(kAXMinimizedAttribute),
-                        isFullScreen: element.bool(Self.fullScreenAttribute),
-                        isResizable: element.isSettable(kAXSizeAttribute)
-                    ))
+                let known = tracked.first { CFEqual($0.value.element, element) }
+                if known == nil { lastNumber += 1 }
+                let info = WindowInfo(
+                    id: known?.key ?? UUID(),
+                    processID: app.processID,
+                    appName: app.name,
+                    title: title,
+                    size: frame.size,
+                    availableSize: ScreenGeometry.display(for: frame, in: displays)?.size,
+                    isMinimized: element.bool(kAXMinimizedAttribute),
+                    isFullScreen: element.bool(Self.fullScreenAttribute),
+                    isResizable: element.isSettable(kAXSizeAttribute)
+                )
+                let window = TrackedWindow(
+                    element: element, number: known?.value.number ?? lastNumber, info: info)
+                found[info.id] = window
+                appWindows.append(window)
             }
+            // Apps report their windows front to back. Sorting by discovery instead keeps the
+            // list from reshuffling whenever the user switches windows.
+            windows += appWindows.sorted { $0.number < $1.number }.map(\.info)
         }
-        elements = found
+        tracked = found
         return windows
     }
 
     func resize(_ id: WindowInfo.ID, to size: CGSize, centered: Bool) async throws -> CGSize {
-        guard let window = elements[id], let current = window.frame else {
+        guard let window = tracked[id]?.element, let current = window.frame else {
             throw WindowError.windowClosed
         }
         guard !window.bool(Self.fullScreenAttribute) else { throw WindowError.fullScreen }
@@ -118,7 +141,11 @@ actor AccessibilityWindowManager: WindowManaging {
         NSWorkspace.shared.runningApplications
             .filter { $0.activationPolicy == .regular && $0 != .current && !$0.isTerminated }
             .map { RunningApp(processID: $0.processIdentifier, name: $0.localizedName ?? "Unknown app") }
-            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            .sorted {
+                let order = $0.name.localizedStandardCompare($1.name)
+                return order == .orderedSame
+                    ? $0.processID < $1.processID : order == .orderedAscending
+            }
     }
 
     @MainActor

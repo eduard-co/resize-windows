@@ -1,4 +1,3 @@
-import AppKit
 import SwiftUI
 
 struct ContentView: View {
@@ -24,12 +23,7 @@ struct ContentView: View {
                     .padding()
                 }
             }
-            .task { await model.refresh() }
-            .onReceive(
-                NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
-            ) { _ in
-                Task { await model.refresh() }
-            }
+            .task { await model.watchWindows() }
         } else {
             PermissionView()
                 .task { await model.waitForPermission() }

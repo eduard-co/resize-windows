@@ -1,3 +1,4 @@
+import AppKit
 import Combine
 import Foundation
 
@@ -43,12 +44,24 @@ final class AppModel: ObservableObject {
         }
     }
 
-    func refresh() async {
-        hasPermission = AccessibilityPermission.isGranted
-        guard hasPermission else { return }
-        windows = await windowManager.listWindows()
-        hasScanned = true
-        if selectedWindow == nil { selection = nil }
+    /// Keeps the list up to date until cancelled. Pauses while nobody can see it.
+    func watchWindows() async {
+        while !Task.isCancelled {
+            if NSApp.occlusionState.contains(.visible), !isResizing { await refresh() }
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+        }
+    }
+
+    /// Only publishes what changed, so that a scan that finds nothing new doesn't redraw the UI.
+    private func refresh() async {
+        let isGranted = AccessibilityPermission.isGranted
+        if hasPermission != isGranted { hasPermission = isGranted }
+        guard isGranted else { return }
+
+        let found = await windowManager.listWindows()
+        if windows != found { windows = found }
+        if !hasScanned { hasScanned = true }
+        if selection != nil, selectedWindow == nil { selection = nil }
     }
 
     func resizeSelectedWindow(to resolution: Resolution) async {

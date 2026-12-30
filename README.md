@@ -8,7 +8,8 @@ layouts.
 
 ## What it does
 
-- Lists the open windows of every app that appears in the Dock, with their current size.
+- Lists the open windows of every app that appears in the Dock, with their current size,
+  and keeps the list up to date by itself.
 - Offers common resolutions in three aspect ratios:
 
   | Ratio | Sizes |
@@ -44,7 +45,7 @@ The app makes no network requests and stores nothing.
 - **Sizes are in points**, the unit macOS uses for windows. On a Retina display, a 1280 × 720 window
   is 2560 × 1440 pixels in a screenshot.
 - **Windows on other Spaces** are usually missing from the list, because macOS doesn't report them.
-  Switch to that Space and refresh.
+  They appear once you switch to that Space.
 - **Full-screen windows** can't be resized until they leave full screen.
 - **Some windows end up at a different size** than you asked for. Apps set their own minimum and
   maximum, and terminals often snap to whole characters.

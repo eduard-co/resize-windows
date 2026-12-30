@@ -13,15 +13,6 @@ struct MyApp: App {
                 .frame(minWidth: 680, minHeight: 440)
         }
         .defaultSize(width: 820, height: 560)
-        .commands {
-            CommandGroup(after: .toolbar) {
-                Button("Refresh Windows") {
-                    Task { await model.refresh() }
-                }
-                .keyboardShortcut("r")
-                .disabled(!model.hasPermission)
-            }
-        }
     }
 }
 

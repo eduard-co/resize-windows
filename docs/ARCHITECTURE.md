@@ -13,8 +13,9 @@ Resize WindowsTests/  Unit tests, hosted by the app.
 ## Flow
 
 1. `ContentView` shows `PermissionView` until Accessibility access is granted.
-2. `AppModel.refresh()` asks the window manager for a list of `WindowInfo`. This happens on launch,
-   each time the app becomes active, and on Command-R.
+2. `AppModel.refresh()` asks the window manager for a list of `WindowInfo`. `watchWindows()`
+   repeats this every second while the app's window is visible, because macOS has no single
+   notification for windows opening, closing, moving and being renamed across all apps.
 3. Choosing a size calls `AppModel.resizeSelectedWindow(to:)`, which reports the resulting size.
 
 `AppModel` depends on the `WindowManaging` protocol, so the UI doesn't know about the Accessibility

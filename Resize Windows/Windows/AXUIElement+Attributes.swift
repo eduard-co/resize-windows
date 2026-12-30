@@ -14,7 +14,13 @@ nonisolated extension AXUIElement {
 
     func bool(_ name: String) -> Bool { attribute(name) as? Bool ?? false }
 
-    var windows: [AXUIElement] { attribute(kAXWindowsAttribute) as? [AXUIElement] ?? [] }
+    /// The app's windows, or nil if the app is too busy to answer.
+    var windows: [AXUIElement]? {
+        var value: CFTypeRef?
+        let result = AXUIElementCopyAttributeValue(self, kAXWindowsAttribute as CFString, &value)
+        if result == .cannotComplete { return nil }
+        return value as? [AXUIElement] ?? []
+    }
 
     var frame: CGRect? {
         guard

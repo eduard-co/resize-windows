@@ -13,7 +13,7 @@ struct WindowListView: View {
                 PlaceholderView(
                     symbol: "macwindow.badge.plus",
                     title: "No open windows",
-                    message: "Open a window in another app, then refresh."
+                    message: "Open a window in another app and it will show up here."
                 )
                 .padding()
             }
@@ -27,14 +27,6 @@ struct WindowListView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .background(.bar)
-        }
-        .toolbar {
-            Button {
-                Task { await model.refresh() }
-            } label: {
-                Label("Refresh", systemImage: "arrow.clockwise")
-            }
-            .help("Scan for open windows again")
         }
     }
 }
