@@ -54,7 +54,7 @@ The app makes no network requests and stores nothing.
 
 - [x] List open windows and resize one to a preset
 - [ ] Menu bar entry
-- [ ] App icon
+- [x] App icon
 - [ ] Signed and notarized download
 
 ## Development
