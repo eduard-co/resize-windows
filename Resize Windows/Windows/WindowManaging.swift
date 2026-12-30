@@ -19,6 +19,13 @@ nonisolated struct WindowInfo: Identifiable, Hashable, Sendable {
         availableSize.map { !resolution.fits(in: $0) } ?? false
     }
 
+    /// Why the window can't be resized, if it can't.
+    var resizeBlocker: WindowError? {
+        if isFullScreen { return .fullScreen }
+        if !isResizable { return .notResizable }
+        return nil
+    }
+
     var displayTitle: String { title.isEmpty ? "Untitled window" : title }
 }
 

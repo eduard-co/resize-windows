@@ -51,11 +51,7 @@ struct ResolutionPickerView: View {
         }
     }
 
-    private var blocker: String? {
-        if window.isFullScreen { return WindowError.fullScreen.errorDescription }
-        if !window.isResizable { return WindowError.notResizable.errorDescription }
-        return nil
-    }
+    private var blocker: String? { window.resizeBlocker?.errorDescription }
 
     private func resolutionButton(_ resolution: Resolution) -> some View {
         let isCurrent = Resolution(window.size) == resolution

@@ -26,6 +26,7 @@ layouts.
 - Keeps the resized window on its display, and marks the sizes that are larger than the screen.
 - Stays in the menu bar when you close its window, and shows a Dock icon only while the window is
   visible. Reopen the window or quit from the menu bar icon.
+- Offers the same sizes for the selected window in the **Resize** menu at the top of the screen.
 - Tells you the size the window really got, because apps can enforce their own limits.
 
 ## Install

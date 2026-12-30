@@ -13,6 +13,7 @@ struct MyApp: App {
                 .frame(minWidth: 680, minHeight: 440)
         }
         .defaultSize(width: 820, height: 560)
+        .commands { AppCommands(model: model) }
 
         MenuBarExtra("Resize Windows", systemImage: "macwindow") {
             MenuBarMenu()
@@ -24,6 +25,15 @@ struct MyApp: App {
 
 /// Keeps the app running in the menu bar, with a Dock icon only while its window is visible.
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    /// Removes the menu items macOS adds by itself that make no sense here.
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        NSWindow.allowsAutomaticWindowTabbing = false
+        UserDefaults.standard.register(defaults: [
+            "NSDisabledDictationMenuItem": true,
+            "NSDisabledCharacterPaletteMenuItem": true,
+        ])
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         let windowChanges: [Notification.Name] = [
             NSWindow.didBecomeKeyNotification,
