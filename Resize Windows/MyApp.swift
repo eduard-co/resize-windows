@@ -144,8 +144,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // "[weak self]" means: use this AppDelegate if it still exists, but don't keep it alive.
         menuBar = MenuBarController(model: model) { [weak self] in self?.openMainWindow() }
 
-        // Bring the app in front of the other apps.
-        NSApp.activate(ignoringOtherApps: true)
+        if LoginItem.isLogin(NSAppleEventManager.shared().currentAppleEvent) {
+            // The person just logged in and didn't ask for our window. macOS 27 doesn't open it
+            // then. In case another version does, close it, so only the menu bar icon stays.
+            NSApp.contentWindow?.close()
+        } else {
+            // The person opened the app, so bring it in front of the other apps.
+            NSApp.activate(ignoringOtherApps: true)
+        }
     }
 
     /// Shows the main window and brings it to the front.

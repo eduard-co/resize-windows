@@ -17,4 +17,5 @@
 - Redesign the window: a preview of the display, all sizes side by side, and your Mac's accent color.
 - Keep the window always tall enough to show every size. Its edges only change its height.
 - Drag the line beside the window list to make the list wider or narrower. The app remembers it.
+- Open the app at login, with a checkbox under the window list. Off by default.
 - Add a Safari extension with a toolbar button that resizes the page instead of the window.

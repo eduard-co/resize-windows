@@ -47,6 +47,16 @@
         }
       }
     },
+    "Cancel" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anulați"
+          }
+        }
+      }
+    },
     "Center windows when resizing" : {
       "localizations" : {
         "ro" : {
@@ -237,6 +247,16 @@
         }
       }
     },
+    "Open at login" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deschideți la login"
+          }
+        }
+      }
+    },
     "Open Resize Windows" : {
       "localizations" : {
         "ro" : {
@@ -319,6 +339,16 @@
     },
     "Resize Windows" : {
       "shouldTranslate" : false
+    },
+    "Resize Windows can't open at login yet" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resize Windows nu se poate deschide încă la login"
+          }
+        }
+      }
     },
     "Resize Windows Documentation" : {
       "localizations" : {
@@ -404,6 +434,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aplicația a refuzat redimensionarea ferestrei (eroarea %@)."
+          }
+        }
+      }
+    },
+    "Turn on Resize Windows in System Settings, under Login Items." : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activați Resize Windows în Configurări sistem, la Lansare la login."
           }
         }
       }

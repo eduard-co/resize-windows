@@ -5,6 +5,7 @@ Resize Windows/
   MyApp.swift         The app, its main window and Dock icon.
   MenuBarController.swift  The menu bar icon, and opening and closing its pop-up.
   AppModel.swift      State shared by the views.
+  LoginItem.swift     Opening the app at login.
   ContentView.swift   Switches between the permission screen and the window list.
   Views/              The other SwiftUI views.
   Windows/            Finding and resizing windows, presets, geometry. No UI.
@@ -49,6 +50,13 @@ what a website sees. Where Safari doesn't allow scripts, it uses the tab's size 
 its window grow out of the icon. The panel is transparent and larger than the pop-up, so SwiftUI can
 animate size and shape without resizing a window. On macOS 27 it opens and closes through the status
 item's expanded interface session.
+
+**macOS keeps the "Open at login" setting.** The app reads `SMAppService.mainApp.status` instead of
+saving its own copy, because the setting can also be changed in System Settings. At login, macOS
+marks the event that opens the app, and `AppDelegate` then leaves the main window closed.
+
+**No `LSUIElement`.** It would remove the Dock icon that shows for a fraction of a second at login,
+but on macOS 27 the menu bar then stays with the previous app after a normal start.
 
 **Accessibility API for listing as well as resizing.** `CGWindowListCopyWindowInfo` would also see
 windows on other Spaces, but it needs Screen Recording access to give titles, and it can't resize.

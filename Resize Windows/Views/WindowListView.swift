@@ -1,4 +1,4 @@
-// The left side of the window: the list of open windows, and the checkbox under it. Picking a
+// The left side of the window: the list of open windows, and the two checkboxes under it. Picking a
 // window here decides what the right side shows.
 
 // AppKit is Apple's older toolkit for Mac apps. SwiftUI is the newer one, which draws the views.
@@ -15,10 +15,10 @@ struct WindowListView: View {
     /// "onChange" lines below keep both the same.
     @State private var selection: WindowInfo.ID?
 
-    /// The list, with the checkbox at the bottom.
+    /// The list, with the checkboxes at the bottom.
     var body: some View {
         // A standard Mac list. The "$" lets the list change the selection, not only read it.
-        // "safeAreaInset" keeps the checkbox at the bottom while the list scrolls above it.
+        // "safeAreaInset" keeps the checkboxes at the bottom while the list scrolls above it.
         List(selection: $selection) {
             Section {
                 // One row for every open window.
@@ -44,10 +44,14 @@ struct WindowListView: View {
             VStack(spacing: 0) {
                 Divider()
 
-                Toggle("Center windows when resizing", isOn: $model.centersWindows)
-                    .toggleStyle(.checkbox)
-                    .padding(12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: 8) {
+                    Toggle("Center windows when resizing", isOn: $model.centersWindows)
+                        .toggleStyle(.checkbox)
+
+                    OpenAtLoginToggle()
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .background(.bar)
         }

@@ -27,6 +27,8 @@ layouts.
 - Keeps the resized window on its display, and marks the sizes that are larger than the screen.
 - Stays in the menu bar when you close its window, and shows a Dock icon only while the window is
   visible. Click the menu bar icon to resize a window, reopen the app's window or quit.
+- Opens when you log in, if you turn on **Open at login** under the list. It then starts with only
+  its menu bar icon.
 - Offers the same sizes for the selected window in the **Resize** menu at the top of the screen.
 - Adds a Safari button that gives the web page itself an exact size. See
   [Safari button](#safari-button).
@@ -70,6 +72,8 @@ Advanced, then **Allow unsigned extensions** under Developer.
 - **Windows on other Spaces** are usually missing from the list, because macOS doesn't report them.
   They appear once you switch to that Space.
 - **Full-screen windows** can't be resized until they leave full screen.
+- **Open at login** belongs to the copy of the app you turned it on in. Put the app in your
+  Applications folder first. You can also change it in System Settings, under Login Items.
 - **The Safari button works at 100% zoom only**, and not in full screen. The page can't be larger
   than your screen minus Safari's bars, or narrower than Safari lets its windows get.
 - **Some windows end up at a different size** than you asked for. Apps set their own minimum and
