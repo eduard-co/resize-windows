@@ -101,7 +101,11 @@ nav .name { display: flex; align-items: center; gap: 10px; margin-inline-end: au
 .button:hover { filter: brightness(1.12); }
 
 .shot { display: block; padding-block: clamp(32px, 4vw, 56px) clamp(40px, 6vw, 88px); }
-.shot img { width: min(100%, 1000px); margin-inline: auto; }
+.shot img {
+    width: min(100%, 1000px);
+    margin-inline: auto;
+    filter: drop-shadow(0 18px 30px rgb(6 24 84 / .35));
+}
 
 
 /* The display that visitors can try
@@ -185,10 +189,12 @@ b:nth-of-type(3) { background: #61c554; }
 .tint { background: var(--tint); }
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 40px clamp(40px, 6vw, 88px); align-items: center; }
 
-.popups { display: flex; align-items: flex-start; gap: 20px; }
+/* These two pictures have see-through edges around them, where the shadow is. The negative space lets
+   those edges overlap, so that the pop-ups themselves line up with the rest. */
+.popups { display: flex; align-items: flex-start; margin-inline: -30px; }
 .popups picture { flex: 1; }
 .popups img { width: 100%; }
-.popups picture + picture { margin-top: 56px; }
+.popups picture + picture { margin-top: 56px; margin-inline-start: -32px; }
 
 ol { margin: 0; padding: 0; list-style: none; counter-reset: step; }
 li { position: relative; padding-block: 16px; padding-inline-start: 54px; border-top: 1px solid rgb(255 255 255 / .3); }
@@ -256,7 +262,7 @@ footer span { margin-inline-start: auto; padding-block: 6px; color: var(--soft);
     .sizes div { padding-inline: 3px; }
     .sizes h3 { padding-inline: 6px; }
     .sizes button { min-height: 44px; padding: 0 6px; font-size: 13.5px; }
-    .popups { gap: 6px; margin-inline: -12px; }
+    .popups { margin-inline: -18px; }
     footer span { margin-inline-start: 0; }
 }
 

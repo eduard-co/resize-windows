@@ -5,8 +5,15 @@
 
 name: Landing page
 
-# When to do it: only by hand from the Actions tab, until the screenshots are in.
+# When to do it: after a change on main that the page depends on, or by hand from the Actions tab.
 on:
+  push:
+    branches: [main]
+    paths:
+      - "website/**"
+      - ".github/workflows/website.yml"
+      - "Resize Windows/Windows/Resolution.swift"
+      - "Resize Windows.xcodeproj/project.xcproj"
   workflow_dispatch:
 
 # What these steps are allowed to do: read the project and publish the page.

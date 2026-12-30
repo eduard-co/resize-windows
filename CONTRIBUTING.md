@@ -84,6 +84,8 @@ This builds a separate demo copy, shows it for a moment, and replaces the pictur
 website/screenshots/take-screenshots.sh
 ```
 
+Then make the picture for shared links again; `website/screenshots/share.html` says how.
+
 A test compares the page's sizes and macOS version with the app and looks for missing pictures. It
 also runs before each publish. If it fails, the old page stays online.
 

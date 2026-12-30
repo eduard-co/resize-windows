@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<!--
+    The picture that chat apps show when someone shares a link to the landing page. It is a tiny web
+    page of 1200 × 630, and "website/site/images/share.png" is a screenshot of it.
+
+    To make that picture again after the app looks different, run this in the "website/screenshots"
+    folder (with Chrome installed):
+
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+        --headless --window-size=1200,630 --screenshot=../site/images/share.png share.html
+-->
+<html lang="en">
+<meta charset="utf-8">
+<title>Share picture</title>
+<style>
+    body {
+        margin:0;
+        width:1200px;
+        height:630px;
+        overflow:hidden;
+        position:relative;
+        font-family:system-ui,Inter,sans-serif;
+        color:#0a1f4f;
+        background:linear-gradient(#b4e0ff,#64b5fb 48%,#2a5cee);
+    }
+
+
+    i {
+        position:absolute;
+        top:-40px;
+        left:-40px;
+        border:2px solid #fff9;
+        background:#fff3;
+    }
+
+    .icon {
+        position:absolute;
+        left:72px;
+        top:64px;
+        width:92px;
+    }
+
+    h1 {
+        position:absolute;
+        left:72px;
+        top:176px;
+        margin:0;
+        width:470px;
+        font-size:66px;
+        line-height:1.06;
+        letter-spacing:-.025em;
+    }
+
+    p {
+        position:absolute;
+        left:72px;
+        top:480px;
+        margin:0;
+        font-size:27px;
+        font-weight:600;
+        color:#fff;
+    }
+
+    .window {
+        position:absolute;
+        left:570px;
+        top:86px;
+        width:860px;
+    }
+</style>
+<i style="width:900px;height:520px;border-radius:0 0 110px">
+</i>
+<i style="width:640px;height:380px;border-radius:0 0 90px">
+</i>
+<img class="icon" src="../site/images/icon.png">
+<h1>Give any Mac window an exact size</h1>
+<p>Resize Windows for Mac</p>
+<img class="window" src="../site/images/main-light.png">
+</html>

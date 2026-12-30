@@ -4,7 +4,7 @@
 
 A small Mac app that gives any open window an exact size. Pick a window from the list, pick a
 resolution, and the window is resized. Useful for screenshots, screen recordings and checking
-layouts.
+layouts. See it at <https://eduard-co.github.io/resize-windows>.
 
 > Early version. The window list, resizing and a basic menu bar entry are in place.
 
@@ -54,7 +54,7 @@ macOS only lets an app see and resize other apps' windows once you allow it. On 
 **Open System Settings** and turn on **Resize Windows** under Privacy & Security > Accessibility.
 The app notices the change by itself.
 
-The app makes no network requests and stores nothing.
+The app makes no network requests and saves only its own settings.
 
 ### Safari button
 
