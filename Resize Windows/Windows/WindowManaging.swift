@@ -26,7 +26,7 @@ nonisolated struct WindowInfo: Identifiable, Hashable, Sendable {
         return nil
     }
 
-    var displayTitle: String { title.isEmpty ? "Untitled window" : title }
+    var displayTitle: String { title.isEmpty ? String(localized: "Untitled window") : title }
 }
 
 nonisolated enum WindowError: LocalizedError, Equatable {
@@ -38,13 +38,15 @@ nonisolated enum WindowError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .windowClosed:
-            return "That window is no longer open."
+            return String(localized: "That window is no longer open.")
         case .fullScreen:
-            return "That window is in full screen. Leave full screen first, then try again."
+            return String(
+                localized: "That window is in full screen. Leave full screen first, then try again.")
         case .notResizable:
-            return "The app doesn't allow that window to be resized."
+            return String(localized: "The app doesn't allow that window to be resized.")
         case .refused(let code):
-            return "The app refused to resize the window (error \(code))."
+            // As text, so that the number isn't formatted for the language.
+            return String(localized: "The app refused to resize the window (error \(String(code))).")
         }
     }
 }

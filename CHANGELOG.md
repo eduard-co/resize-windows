@@ -12,3 +12,4 @@
 - Stay in the menu bar when the window is closed, with a menu to reopen it or quit.
 - Show the Dock icon only while the window is visible.
 - Add a Resize menu, link Help to the documentation, and remove Dictation and Emoji from Edit.
+- Add Romanian. The app follows the language of the Mac.

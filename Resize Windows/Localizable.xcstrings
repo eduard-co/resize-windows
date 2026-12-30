@@ -1,0 +1,395 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ · currently %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · currently %2$@"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · acum %2$@"
+          }
+        }
+      }
+    },
+    "%@ (larger than screen)" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (depășește ecranul)"
+          }
+        }
+      }
+    },
+    "Allow Accessibility access" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permiteți accesul la Accesibilitate"
+          }
+        }
+      }
+    },
+    "Asked for %@, but the window settled at %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Asked for %1$@, but the window settled at %2$@."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ați cerut %1$@, dar fereastra s-a oprit la %2$@."
+          }
+        }
+      }
+    },
+    "Center windows when resizing" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centrează la redimensionare"
+          }
+        }
+      }
+    },
+    "Center Windows When Resizing" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centrează ferestrele la redimensionare"
+          }
+        }
+      }
+    },
+    "Current size" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dimensiune actuală"
+          }
+        }
+      }
+    },
+    "Custom" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalizat"
+          }
+        }
+      }
+    },
+    "Custom: %@" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalizat: %@"
+          }
+        }
+      }
+    },
+    "Full screen" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pe tot ecranul"
+          }
+        }
+      }
+    },
+    "Height" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Înălțime"
+          }
+        }
+      }
+    },
+    "Larger than screen" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depășește ecranul"
+          }
+        }
+      }
+    },
+    "macOS or the app may limit the window to the size of the screen" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS sau aplicația poate limita fereastra la dimensiunea ecranului"
+          }
+        }
+      }
+    },
+    "macOS requires it before an app can see and resize other apps' windows. Turn on Resize Windows under Privacy & Security, Accessibility." : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS cere acest acces înainte ca o aplicație să poată vedea și redimensiona ferestrele altor aplicații. Activați Resize Windows în Intimitate și securitate, Accesibilitate."
+          }
+        }
+      }
+    },
+    "Minimized" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimizată"
+          }
+        }
+      }
+    },
+    "No open windows" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicio fereastră deschisă"
+          }
+        }
+      }
+    },
+    "No window selected" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicio fereastră selectată"
+          }
+        }
+      }
+    },
+    "Open a window in another app and it will show up here." : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deschideți o fereastră în altă aplicație și va apărea aici."
+          }
+        }
+      }
+    },
+    "Open Resize Windows" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deschide Resize Windows"
+          }
+        }
+      }
+    },
+    "Open System Settings" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deschide Configurări sistem"
+          }
+        }
+      }
+    },
+    "Pick a window from the list to see the sizes you can give it." : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alegeți o fereastră din listă ca să vedeți ce dimensiuni îi puteți da."
+          }
+        }
+      }
+    },
+    "Quit Resize Windows" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termină Resize Windows"
+          }
+        }
+      }
+    },
+    "Report a Problem" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raportează o problemă"
+          }
+        }
+      }
+    },
+    "Resize" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redimensionează"
+          }
+        }
+      }
+    },
+    "Resize Windows" : {
+      "shouldTranslate" : false
+    },
+    "Resize Windows Documentation" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documentație Resize Windows"
+          }
+        }
+      }
+    },
+    "Resized to %@." : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redimensionată la %@."
+          }
+        }
+      }
+    },
+    "resizeMenuName" : {
+      "comment" : "Name of a menu, a noun",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Resize"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redimensionare"
+          }
+        }
+      }
+    },
+    "Select a window in the list first" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selectați mai întâi o fereastră din listă"
+          }
+        }
+      }
+    },
+    "That window is in full screen. Leave full screen first, then try again." : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fereastra este pe tot ecranul. Ieșiți mai întâi din acest mod, apoi încercați din nou."
+          }
+        }
+      }
+    },
+    "That window is no longer open." : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fereastra nu mai este deschisă."
+          }
+        }
+      }
+    },
+    "The app doesn't allow that window to be resized." : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplicația nu permite redimensionarea acestei ferestre."
+          }
+        }
+      }
+    },
+    "The app refused to resize the window (error %@)." : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplicația a refuzat redimensionarea ferestrei (eroarea %@)."
+          }
+        }
+      }
+    },
+    "Unknown app" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplicație necunoscută"
+          }
+        }
+      }
+    },
+    "Untitled window" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fereastră fără titlu"
+          }
+        }
+      }
+    },
+    "Use whole numbers from %@ to %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use whole numbers from %1$@ to %2$@"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folosiți numere întregi de la %1$@ la %2$@"
+          }
+        }
+      }
+    },
+    "Width" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lățime"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

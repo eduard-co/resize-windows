@@ -55,8 +55,8 @@ private struct WindowRow: View {
 
     private var details: String {
         var parts = [window.appName, Resolution(window.size).label]
-        if window.isFullScreen { parts.append("Full screen") }
-        if window.isMinimized { parts.append("Minimized") }
+        if window.isFullScreen { parts.append(String(localized: "Full screen")) }
+        if window.isMinimized { parts.append(String(localized: "Minimized")) }
         return parts.joined(separator: " · ")
     }
 }

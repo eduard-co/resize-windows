@@ -55,13 +55,12 @@ struct ResolutionPickerView: View {
 
     private func resolutionButton(_ resolution: Resolution) -> some View {
         let isCurrent = Resolution(window.size) == resolution
-        let isTooBig = window.isLargerThanScreen(resolution)
         return Button {
             Task { await model.resizeSelectedWindow(to: resolution) }
         } label: {
             VStack(spacing: 2) {
                 Text(resolution.label).monospacedDigit()
-                Text(isCurrent ? "Current size" : isTooBig ? "Larger than screen" : " ")
+                Text(window.note(for: resolution) ?? " ")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -69,7 +68,24 @@ struct ResolutionPickerView: View {
             .padding(.vertical, 4)
         }
         .disabled(blocker != nil || isCurrent || model.isResizing)
-        .help(isTooBig ? "macOS or the app may limit the window to the size of the screen" : "")
+        .help(
+            window.isLargerThanScreen(resolution)
+                ? String(localized: "macOS or the app may limit the window to the size of the screen")
+                : "")
+    }
+}
+
+extension WindowInfo {
+    /// The small note shown with a size: "Current size" if the window already has that size,
+    /// "Larger than screen" if it wouldn't fit, or nothing at all (`nil` is Swift's word for
+    /// "nothing").
+    ///
+    /// `String(localized:)` means "show this text in the user's language". The app looks the
+    /// English text up in `Localizable.xcstrings`, which works like a dictionary, and uses the
+    /// translation it finds there. If there is none, it shows the English.
+    fileprivate func note(for resolution: Resolution) -> String? {
+        if resolution == Resolution(size) { return String(localized: "Current size") }
+        return isLargerThanScreen(resolution) ? String(localized: "Larger than screen") : nil
     }
 }
 
@@ -87,7 +103,7 @@ private struct CustomResolutionView: View {
             Text("Custom").font(.headline)
             HStack(spacing: 8) {
                 field("Width", text: $width)
-                Text("×").foregroundStyle(.secondary).accessibilityHidden(true)
+                Text(verbatim: "×").foregroundStyle(.secondary).accessibilityHidden(true)
                 field("Height", text: $height)
                 Button("Resize", action: resize).disabled(!canResize)
             }
@@ -111,13 +127,15 @@ private struct CustomResolutionView: View {
             let isIncomplete = width.isEmpty || height.isEmpty
             let allowed = Resolution.allowed
             return isIncomplete
-                ? "" : "Use whole numbers from \(allowed.lowerBound) to \(String(allowed.upperBound))"
+                ? ""
+                : String(localized: """
+                    Use whole numbers from \(String(allowed.lowerBound)) to \(String(allowed.upperBound))
+                    """)
         }
-        if resolution == Resolution(window.size) { return "Current size" }
-        return window.isLargerThanScreen(resolution) ? "Larger than screen" : ""
+        return window.note(for: resolution) ?? ""
     }
 
-    private func field(_ title: String, text: Binding<String>) -> some View {
+    private func field(_ title: LocalizedStringKey, text: Binding<String>) -> some View {
         TextField(title, text: text)
             .textFieldStyle(.roundedBorder)
             .monospacedDigit()

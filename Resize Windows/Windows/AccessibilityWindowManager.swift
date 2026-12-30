@@ -140,7 +140,11 @@ actor AccessibilityWindowManager: WindowManaging {
     private static func runningApps() -> [RunningApp] {
         NSWorkspace.shared.runningApplications
             .filter { $0.activationPolicy == .regular && $0 != .current && !$0.isTerminated }
-            .map { RunningApp(processID: $0.processIdentifier, name: $0.localizedName ?? "Unknown app") }
+            .map {
+                RunningApp(
+                    processID: $0.processIdentifier,
+                    name: $0.localizedName ?? String(localized: "Unknown app"))
+            }
             .sorted {
                 let order = $0.name.localizedStandardCompare($1.name)
                 return order == .orderedSame

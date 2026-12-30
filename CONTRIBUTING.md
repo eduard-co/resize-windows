@@ -37,3 +37,16 @@ TEST_RUNNER_LIVE_WINDOW_TESTS=1 xcodebuild test -project "Resize Windows.xcodepr
 
 Add it to `AspectRatio.resolutions` in `Resize Windows/Windows/Resolution.swift`, in size order, and
 to the table in the README. The tests check the order and the ratio.
+
+## Text and languages
+
+All text lives in `Resize Windows/Localizable.xcstrings`, with English as the source. Building in
+the Xcode app adds new text to it, as long as the code uses a literal in a SwiftUI view or
+`String(localized:)`; `xcodebuild` doesn't. Add the Romanian in the same commit; a test fails if any
+is missing. The test reads the file through the link `Resize WindowsTests/Catalog.json`.
+
+Pass numbers into text as `String(number)`, so that sizes and codes don't get thousands separators.
+
+To add a language, open the file in Xcode, click **+** at the bottom of its sidebar and translate
+every entry. Use the names Apple uses in that language for macOS screens and commands, then add the
+language to `LocalizationTests`.

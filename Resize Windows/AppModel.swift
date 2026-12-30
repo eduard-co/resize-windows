@@ -77,8 +77,11 @@ final class AppModel: ObservableObject {
                 try await windowManager.resize(
                     window.id, to: resolution.size, centered: centersWindows))
             outcome = actual == resolution
-                ? .success("Resized to \(actual.label).")
-                : .warning("Asked for \(resolution.label), but the window settled at \(actual.label).")
+                ? .success(String(localized: "Resized to \(actual.label)."))
+                : .warning(
+                    String(localized: """
+                        Asked for \(resolution.label), but the window settled at \(actual.label).
+                        """))
         } catch {
             outcome = .failure(error.localizedDescription)
         }

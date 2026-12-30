@@ -27,6 +27,7 @@ layouts.
 - Stays in the menu bar when you close its window, and shows a Dock icon only while the window is
   visible. Reopen the window or quit from the menu bar icon.
 - Offers the same sizes for the selected window in the **Resize** menu at the top of the screen.
+- Speaks English and Romanian, following the language of your Mac.
 - Tells you the size the window really got, because apps can enforce their own limits.
 
 ## Install
