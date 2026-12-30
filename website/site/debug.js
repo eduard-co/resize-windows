@@ -2,7 +2,8 @@
 // on the back is a computer from 1995. Its windows really work: you can drag and resize them.
 //
 // The file has four parts:
-//   1. The log, which writes down what happens on this page. It never leaves the browser.
+//   1. The logs. One writes down what happens on this page, and never leaves the browser. The other is
+//      a copy of the app's own.
 //   2. The desktop: windows, menus, messages and the pretend displays.
 //   3. The noise of a modem, the box that connected computers over the telephone back then.
 //   4. Turning the page over, and starting the old computer.
@@ -23,12 +24,11 @@
     const isCalm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 
-    // PART 1: THE LOG
+    // PART 1: THE LOGS
 
     // Adds a line, with the time in front of it, and scrolls to it. "textContent" shows the text
     // exactly as it is.
-    const log = one("#log");
-    const write = (text) => {
+    const addLine = (log, text) => {
         const line = document.createElement("li");
         const time = document.createElement("time");
         time.textContent = new Date().toLocaleTimeString("en-GB");
@@ -38,6 +38,48 @@
         // Forget the oldest lines, so that the list doesn't grow forever.
         while (log.children.length > 200) log.firstChild.remove();
         log.scrollTop = log.scrollHeight;
+    };
+
+    // Writes in the log of this page.
+    const write = (text) => addLine(one("#log"), text);
+
+
+    // The copy of the app's own log. It has made-up windows, so its scans are made up as well: how long
+    // each one took, in thousandths of a second. The real app looks at all windows once per second.
+    const appLines = one(".mac ol");
+    let scans = [28, 22, 17, 20, 45, 23, 20];
+    const showNewest = () => { appLines.scrollTop = appLines.scrollHeight; };
+
+    // Does one pretend scan. Like the real one, it only writes a line if "Every scan" is on.
+    const scan = () => {
+        // Nobody can see it on the front of the page, or when another tab is open.
+        if (one("#debug").hidden || document.hidden) return;
+
+        // Keep the last thousand, so that the list doesn't grow forever.
+        const time = Math.round(16 + Math.random() * 22);
+        scans = [...scans, time].slice(-1000);
+        const average = Math.round(scans.reduce((sum, next) => sum + next) / scans.length);
+        one("#scans").textContent = `Scan: ${time} ms, average ${average} ms, slowest ${Math.max(...scans)} ms`;
+        if (one("#every-scan").checked) addLine(appLines, `Scan: 7 windows in ${time} ms`);
+    };
+    setInterval(scan, 1000);
+
+    // Copies all lines, ready to paste. The browser may refuse that.
+    const copyLog = async () => {
+        const lines = all("li", appLines).map((line) => `${one("time", line).textContent}  ${line.lastChild.textContent}`);
+        try {
+            await navigator.clipboard.writeText(lines.join("\n"));
+            write(`Copied ${lines.length} lines of the app’s log`);
+        } catch {
+            write("The browser didn’t allow copying");
+        }
+    };
+
+    // Empties the log, and starts counting again.
+    const clearLog = () => {
+        appLines.replaceChildren();
+        scans = [];
+        one("#scans").textContent = "No scans yet";
     };
 
 
@@ -79,15 +121,16 @@
         for (const lines of all("#log", win)) lines.scrollTop = lines.scrollHeight;
     };
 
-    // Resizes the window with the app's log. Its shape stays the same: the log in it is always twice as
-    // wide as it is high. "debug.css" makes the height follow, so only the width has to be worked out.
+    // Resizes a window with a modern Mac window in it, its "scene". The scene keeps its shape, and
+    // "debug.css" makes its height follow, so only the width has to be worked out.
     const resizeInShape = (win, width, height) => {
-        const picture = one(".applog", win);
+        const scene = one(".scene", win);
+        const shape = Number(scene.style.getPropertyValue("--shape"));
 
-        // What the window has around the log: borders at the sides, the title and the line below it.
-        const sides = win.offsetWidth - picture.offsetWidth;
-        const rest = win.offsetHeight - picture.offsetHeight;
-        const widthFor = (someHeight) => (someHeight - rest) * 2 + sides;
+        // What the window has around the scene: borders at the sides, the title and the line below it.
+        const sides = win.offsetWidth - scene.offsetWidth;
+        const rest = win.offsetHeight - scene.offsetHeight;
+        const widthFor = (someHeight) => (someHeight - rest) * shape + sides;
 
         // The pointer asks for a width and a height that rarely fit together, so take the middle.
         const wanted = (width + widthFor(height)) / 2;
@@ -99,6 +142,7 @@
         const left = Math.min(win.offsetLeft, desktop.clientWidth - win.offsetWidth);
         const top = Math.min(win.offsetTop, room - win.offsetHeight);
         move(win, left, top);
+        showNewest();
     };
 
     // Writes down how a resize went, in the same words as the app's own log. Nothing is smaller than 0,
@@ -132,7 +176,7 @@
 
     for (const win of windows) {
         const title = one("h2", win);
-        const change = win.id === "win-log" ? resizeInShape : resize;
+        const change = one(".scene", win) ? resizeInShape : resize;
 
         // The title gets a piece of plain background, so that the stripes stop beside the words.
         const words = document.createElement("span");
@@ -215,6 +259,8 @@
         tidy: () => { tidyUp(); write("Tidied up"); },
         dial: () => dial(),
         restart: () => start(),
+        copyLog,
+        clearLog,
         leave: () => { location.hash = "top"; },
     };
     for (const button of all("[data-do]")) button.addEventListener("click", () => actions[button.dataset.do]());
@@ -306,10 +352,11 @@
     // and putting it back starts the animation in "debug.css" again. Reading a size in between makes
     // the browser notice.
     const receiveLog = () => {
-        const lines = one(".applog");
+        const lines = one(".mac");
         lines.classList.remove("slow");
         lines.offsetWidth;
         lines.classList.add("slow");
+        showNewest();
     };
 
 
