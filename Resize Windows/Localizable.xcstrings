@@ -453,6 +453,16 @@
           }
         }
       }
+    },
+    "Width of the window list" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lățimea listei de ferestre"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

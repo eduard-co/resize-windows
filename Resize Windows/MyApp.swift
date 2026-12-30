@@ -32,7 +32,8 @@ struct MyApp: App {
                 .environmentObject(appDelegate.model)
         }
 
-        // The window can only get the sizes that ContentView allows: any height, but one width.
+        // The window can only get the sizes that ContentView allows. Dragging the window's own edges
+        // changes its height, but not its width. Only the line beside the list changes that.
         .windowResizability(.contentSize)
 
         // How big the window is the very first time it opens.

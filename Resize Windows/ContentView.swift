@@ -18,18 +18,28 @@ struct ContentView: View {
             // macOS only lets this app resize windows after the person allows it.
             if model.hasPermission {
                 // A window in two parts: a list on the left, and details about the selected item on
-                // the right. "constant" means that the list can't be hidden. The ".task" at the end
-                // keeps looking for new and closed windows for as long as this is on screen.
+                // the right. "constant" means that the list can't be hidden. After the closing
+                // brace:
+                // - "overlay" puts an invisible strip on top of the line between the two parts.
+                //   Dragging it makes the list wider, and the whole window with it.
+                // - "task" keeps looking for new and closed windows for as long as this is on screen.
                 NavigationSplitView(columnVisibility: .constant(.all)) {
                     WindowListView()
                         .alwaysVisibleSidebar()
-                        .navigationSplitViewColumnWidth(Self.listWidth)
+                        .navigationSplitViewColumnWidth(currentListWidth)
                 } detail: {
                     // With an exact width, macOS knows how many lines each text needs.
                     details
-                        .frame(width: Self.width - Self.listWidth)
+                        .frame(width: Self.detailsWidth)
                         .frame(maxHeight: .infinity)
                         .toolbar { TitleToolbar(window: model.selectedWindow) }
+                }
+                .overlay(alignment: .leading) {
+                    // More of the strip is on the right of the line than on the left, because the
+                    // list's scroll bar is on the left.
+                    ListWidthHandle(width: $listWidth, allowed: Self.listWidths)
+                        .frame(width: 9)
+                        .offset(x: currentListWidth - 3)
                 }
                 .task {
                     await model.watchWindows {
@@ -44,16 +54,25 @@ struct ContentView: View {
                     .task { await model.waitForPermission() }
             }
         }
-        .frame(width: Self.width)
+        .frame(width: currentListWidth + Self.detailsWidth)
         .frame(minHeight: Self.minimumHeight, maxHeight: .infinity)
     }
 
-    /// The window always has this width. It leaves enough room for the text in every language, so
-    /// check it when you add one.
-    private static let width: CGFloat = 940
+    /// How wide the right side is. This never changes. It leaves enough room for the text in every
+    /// language, so check it when you add one.
+    private static let detailsWidth: Double = 676
 
-    /// How much of that width the list on the left gets.
-    private static let listWidth: CGFloat = 264
+    /// How wide the list on the left can be. The text under the list has to fit in every language,
+    /// also at the narrowest.
+    private static let listWidths = 240.0...400.0
+
+    /// How wide the list is now. "@AppStorage" saves it on the Mac, so it is still the same the next
+    /// time the app opens.
+    @AppStorage("listWidth") private var listWidth = 264.0
+
+    /// The saved width could be one that isn't allowed, for example from another version of the app.
+    /// So everything on the screen uses this one, which is always allowed.
+    private var currentListWidth: Double { listWidth.limited(to: Self.listWidths) }
 
     /// The window can be made taller than this, but not shorter, so that every size on the right
     /// side is always visible. When you add a size to the longest column, add 28.

@@ -15,4 +15,5 @@
 - Add Romanian. The app follows the language of the Mac.
 - Resize from the menu bar: click the icon, pick a window, then a size.
 - Redesign the window: a preview of the display, all sizes side by side, and your Mac's accent color.
-- Keep the window at one width and always tall enough to show every size. Drag its edge for more height.
+- Keep the window always tall enough to show every size. Its edges only change its height.
+- Drag the line beside the window list to make the list wider or narrower. The app remembers it.
