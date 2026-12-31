@@ -5,8 +5,8 @@
 #     website/screenshots/take-screenshots.sh
 #
 # It never uses your real windows or your copy of the app. It builds a separate demo app from a
-# temporary copy of the code, with made-up windows, and deletes both at the end. A window appears
-# for about ten seconds and takes the keyboard, so don't type or click until it is gone.
+# temporary copy of the code, with made-up windows, and deletes both at the end. A few windows appear
+# for about fifteen seconds and take the keyboard, so don't type or click until they are gone.
 
 # Stop at the first thing that goes wrong, instead of carrying on with a half-finished result.
 set -euo pipefail
@@ -136,7 +136,7 @@ done
 # Start the demo. The words after the "\" are settings for this one run, and nothing is saved:
 # English, the default blue, no tint from the desktop picture, no windows from an earlier run and
 # "Remember windows per display" on.
-echo "Taking the pictures. Please don't type or click for about ten seconds…"
+echo "Taking the pictures. Please don't type or click for about fifteen seconds…"
 "$app/Contents/MacOS/Resize Windows" \
     -DemoFolder "$work/images" \
     -AppleLanguages "(en)" -AppleLocale en_US \
@@ -154,7 +154,7 @@ fi
 demo_pid=""
 
 # Only now replace the old pictures, so a failed run never leaves a mix of old and new ones.
-for name in main popup-list popup-window; do
+for name in main popup-list popup-window settings-sizes; do
     for look in light dark; do
         if [[ ! -s "$work/images/$name-$look.png" ]]; then
             echo "$name-$look.png is missing" >&2

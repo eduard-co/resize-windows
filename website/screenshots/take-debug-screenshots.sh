@@ -1,14 +1,15 @@
 #!/bin/bash
 # Takes the pictures of the Debug build, the version of the app for developers, for the hidden page
-# of the website: its icon, its live log and its menu. Only the icon goes to website/site/images. The
-# page shows the log and the menu as text, so those pictures are for you: copy what they say into
-# website/site/index.html. Run it again whenever one of those looks different:
+# of the website: its icon, and its main window in English and Romanian. They go to
+# website/site/images. It also takes a picture of the live log. The page has a copy of that made of
+# text, so that picture is for you: compare it with website/site/index.html. Run this again whenever
+# one of those looks different:
 #
 #     website/screenshots/take-debug-screenshots.sh
 #
 # It works like take-screenshots.sh, which takes the other pictures: a separate demo app with
 # made-up windows, built from a temporary copy of the code and deleted at the end. Windows appear a
-# few times in about half a minute and take the keyboard, so don't type or click until it is done.
+# few times in about forty seconds and take the keyboard, so don't type or click until it is done.
 
 # Stop at the first thing that goes wrong, instead of carrying on with a half-finished result.
 set -euo pipefail
@@ -78,6 +79,19 @@ change MyApp.swift \
     'DebugLog.shared.start()' \
     'DebugLog.shared.start(); DemoPhotographer.startDebug(model: model)'
 
+# The made-up windows belong to no running app, so take the icons from the apps on the disk.
+change Views/WindowListView.swift \
+    'NSRunningApplication(processIdentifier: processID)?.icon' \
+    'DemoWindowManager.icon(for: processID)'
+
+# Start with a size highlighted, as if the pointer were on it, and ignore the real pointer.
+change Views/ResolutionPickerView.swift \
+    '@State private var hovered: Resolution?' \
+    '@State private var hovered: Resolution? = DemoPointer.size'
+change Views/ResolutionPickerView.swift \
+    '.onHover { isInside in' \
+    '.onHover { isInside in guard DemoPointer.followsMouse else { return }; '
+
 # Use the made-up display too, so that the names of real monitors can't end up in the Debug menu.
 change AppModel.swift \
     'LayoutKeeper(windowManager: windowManager)' \
@@ -117,38 +131,39 @@ until (( $(idle_seconds) >= 5 )); do
     waited=$((waited + 1))
 done
 
-# Start the demo and wait until it is done. The words that start with "-" are settings for this one
-# run, and nothing is saved: English, the default blue, no tint from the desktop picture, no windows
-# from an earlier run and "Remember windows per display" on. "NSRequiresAquaSystemAppearance" makes
-# the menu light, also when the Mac is dark.
+# Start the demo once for each language, and wait until it is done. The words that start with "-" are
+# settings for this one run, and nothing is saved: the language, the default blue, no tint from the
+# desktop picture, no windows from an earlier run and "Remember windows per display" on.
 echo "Taking the pictures. Please don't type or click until this is done…"
-"$app/Contents/MacOS/Resize Windows Dev" \
-    -DemoFolder "$work/images" \
-    -AppleLanguages "(en)" -AppleLocale en_US \
-    -AppleAccentColor 4 -AppleReduceDesktopTinting YES \
-    -NSRequiresAquaSystemAppearance YES \
-    -ApplePersistenceIgnoreState YES -remembersLayouts YES \
-    2>"$work/demo.log" &
-demo_pid=$!
+for language in en ro; do
+    "$app/Contents/MacOS/Resize Windows Dev" \
+        -DemoFolder "$work/images" \
+        -AppleLanguages "($language)" -AppleLocale en_US \
+        -AppleAccentColor 4 -AppleReduceDesktopTinting YES \
+        -ApplePersistenceIgnoreState YES -remembersLayouts YES \
+        2>"$work/demo.log" &
+    demo_pid=$!
 
-# It quits by itself, and says so if something went wrong.
-result=0
-wait "$demo_pid" || result=$?
-demo_pid=""
-if (( result != 0 )); then fail "$work/demo.log" "The demo app stopped"; fi
+    # It quits by itself, and says so if something went wrong.
+    result=0
+    wait "$demo_pid" || result=$?
+    demo_pid=""
+    if (( result != 0 )); then fail "$work/demo.log" "The demo app stopped"; fi
+done
 
 # Only now replace the old pictures, so a failed run never leaves a mix of old and new ones.
-for name in debug-icon debug-log-light debug-log-dark debug-menu; do
+for name in debug-icon debug-main-en-light debug-main-en-dark debug-main-ro-light \
+    debug-main-ro-dark debug-log-light debug-log-dark; do
     if [[ ! -s "$work/images/$name.png" ]]; then
         echo "$name.png is missing" >&2
         exit 1
     fi
 done
 mkdir -p "$project/website/site/images"
-cp "$work/images/debug-icon.png" "$project/website/site/images/"
+cp "$work/images/debug-icon.png" "$work/images/"debug-main-*.png "$project/website/site/images/"
 
-# The other pictures go to a temporary folder outside the project, which macOS empties by itself.
+# The log goes to a temporary folder outside the project, which macOS empties by itself.
 to_read="${TMPDIR:-/tmp}/resize-windows-debug-pictures"
 mkdir -p "$to_read"
-cp "$work/images/"debug-log-*.png "$work/images/debug-menu.png" "$to_read/"
-echo "Done. The icon is in website/site/images. The log and the menu, to copy from, are in $to_read."
+cp "$work/images/"debug-log-*.png "$to_read/"
+echo "Done. The pictures are in website/site/images. The log, to compare with, is in $to_read."

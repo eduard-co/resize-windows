@@ -1,5 +1,5 @@
-// This file photographs the extras of the Debug build, the version of the app for developers: its
-// icon, its live log and its menu. The website shows them on its hidden page.
+// This file photographs the Debug build, the version of the app for developers: its icon, its main
+// window and its live log. The website shows them on its hidden page.
 //
 // It is never part of the real app. The script take-debug-screenshots.sh puts it in a temporary
 // copy of the app, together with DemoWindows.swift, which has the made-up windows and the camera.
@@ -109,11 +109,15 @@ extension DemoPhotographer {
             throw Problem(text: "connect a sharp (Retina) display first")
         }
 
+        // The main window, in the language that the script asked for, such as "en".
+        let language = Bundle.main.preferredLocalizations.first ?? "en"
+        try await photographMain(model, on: screen, name: "debug-main-\(language)")
+
+        // The icon is the same in every language, and the log is always in English.
+        guard language == "en" else { return }
         try saveIcon(as: "debug-icon.png")
 
-        // The app only looks for windows while its own window is open. After that, hide it while
-        // the log fills up, and give the keyboard back in the meantime.
-        try await wait("the window list stayed empty") { model.hasScanned }
+        // Hide the app while the log fills up, and give the keyboard back in the meantime.
         NSApp.hide(nil)
         try await fillLog(model)
         NSApp.unhide(nil)
@@ -125,17 +129,9 @@ extension DemoPhotographer {
         }
         log.ignoresMouseEvents = true
         center(log, on: screen)
-        try await wait("another app kept the keyboard, so the window didn't look active") {
-            NSApp.activate(ignoringOtherApps: true)
-            log.makeKeyAndOrderFront(nil)
-            return NSApp.isActive && log.isKeyWindow
-        }
+        try await giveKeyboard(to: log)
         try await photographBothLooks(log, name: "debug-log")
         log.orderOut(nil)
-
-        // The menu, only in light. `appearance` is macOS's word for light or dark.
-        NSApp.appearance = NSAppearance(named: .aqua)
-        try await photographMenu(on: screen)
     }
 
     /// Does things with the pretend windows, so that the app writes about them in the live log.
@@ -181,158 +177,6 @@ extension DemoPhotographer {
 
         guard let image = canvas.makeImage() else { throw Problem(text: "couldn't draw the icon") }
         try save(image, as: name)
-    }
-
-    /// The Debug menu from the top of the screen.
-    private static var debugMenu: NSMenu? {
-        NSApp.mainMenu?.items.first { $0.title == "Debug" }?.submenu
-    }
-
-    /// Opens the Debug menu with its "Pretend Displays" part, and takes a picture of both.
-    private static func photographMenu(on screen: NSScreen) async throws {
-        guard debugMenu != nil else { throw Problem(text: "there is no Debug menu") }
-
-        // A menu is made of glass, which takes on the look of what is behind it. So first put a
-        // plain light window there, on the half of the screen without the real pointer, which would
-        // highlight things. It isn't in the picture.
-        let free = screen.visibleFrame
-        let isOnLeft = NSEvent.mouseLocation.x < free.midX
-        let table = plainPanel(
-            CGRect(x: isOnLeft ? free.midX + 20 : free.minX + 20, y: free.midY - 250,
-                width: 800, height: 500))
-        table.backgroundColor = .white
-        table.orderFront(nil)
-        defer { table.orderOut(nil) }
-
-        // The app waits until a menu is closed again. By starting it from the "run loop", the list
-        // of things the app does next, the lines below still get their turn.
-        RunLoop.main.perform {
-            MainActor.assumeIsolated {
-                let place = CGPoint(x: 100, y: 400)
-                _ = debugMenu?.popUp(positioning: nil, at: place, in: table.contentView)
-            }
-        }
-
-        // `defer` closes the menu at the end, also when something goes wrong.
-        defer { debugMenu?.cancelTracking() }
-        try await wait("the Debug menu didn't open") { !openMenus().isEmpty }
-
-        // Walk to the second item and open it, with the arrow keys: down, down, right. These are
-        // pretend key presses that only this app gets. The numbers are the keys' codes.
-        for (code, character) in [
-            (125, NSDownArrowFunctionKey), (125, NSDownArrowFunctionKey),
-            (124, NSRightArrowFunctionKey),
-        ] {
-            press(UInt16(code), character)
-            try await Task.sleep(for: .milliseconds(250))
-        }
-        try await wait("the Pretend Displays menu didn't open") { openMenus().count == 2 }
-        try await Task.sleep(for: .milliseconds(500))
-
-        // Menus are made of glass too, so put a plain window of the same shape behind them. The
-        // first picture is only there to find out the shape.
-        let menus = openMenus()
-        let alone = try picture(ofNumbers: menus.map(\.number))
-        let backing = try makeBacking(shapedLike: alone, at: menus)
-        backing.orderFront(nil)
-        defer { backing.orderOut(nil) }
-        try await Task.sleep(for: .milliseconds(500))
-
-        let all = menus.map(\.number) + [backing.windowNumber]
-        try save(picture(ofNumbers: all), as: "debug-menu.png")
-    }
-
-    /// Presses a key, only for this app.
-    private static func press(_ code: UInt16, _ character: Int) {
-        let text = UnicodeScalar(character).map { String(Character($0)) } ?? ""
-        let event = NSEvent.keyEvent(
-            with: .keyDown, location: .zero, modifierFlags: [.function, .numericPad],
-            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: 0, context: nil,
-            characters: text, charactersIgnoringModifiers: text, isARepeat: false, keyCode: code)
-        if let event { NSApp.postEvent(event, atStart: false) }
-    }
-
-    /// Finds the menus that this app has open now: the number of each one's window, and where it
-    /// is. macOS measures these places from the top of the main screen.
-    private static func openMenus() -> [(number: Int, frame: CGRect)] {
-        let list = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID)
-        return (list as? [[CFString: Any]] ?? []).compactMap { window in
-            guard
-                window[kCGWindowOwnerPID] as? pid_t == ProcessInfo.processInfo.processIdentifier,
-                window[kCGWindowLayer] as? Int == Int(CGWindowLevelForKey(.popUpMenuWindow)),
-                let number = window[kCGWindowNumber] as? Int,
-                let bounds = window[kCGWindowBounds] as? NSDictionary,
-                let frame = CGRect(dictionaryRepresentation: bounds)
-            else { return nil }
-            return (number, frame)
-        }
-    }
-
-    /// Makes a plain window with the same shape as a picture of the menus.
-    private static func makeBacking(
-        shapedLike picture: CGImage, at menus: [(number: Int, frame: CGRect)]
-    ) throws -> NSWindow {
-        // The smallest rectangle around all the menus. macOS measures windows from the bottom of
-        // the main screen, so turn it over.
-        let all = menus.dropFirst().reduce(menus[0].frame) { $0.union($1.frame) }
-        let frame = ScreenGeometry.flipped(
-            all, primaryDisplayHeight: NSScreen.screens[0].frame.height)
-
-        // Fill the picture with one colour, but only where the menus are. "sourceIn" means: keep
-        // the old shape, and use the new colour.
-        guard
-            let canvas = CGContext(
-                data: nil, width: picture.width, height: picture.height, bitsPerComponent: 8,
-                bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
-                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
-        else { throw Problem(text: "couldn't draw the shape of the menu") }
-        let area = CGRect(x: 0, y: 0, width: picture.width, height: picture.height)
-        canvas.draw(picture, in: area)
-        canvas.setBlendMode(.sourceIn)
-        canvas.setFillColor(CGColor(gray: 1, alpha: 1))
-        canvas.fill(area)
-        guard let shape = canvas.makeImage() else {
-            throw Problem(text: "couldn't draw the shape of the menu")
-        }
-
-        let backing = plainPanel(frame)
-        let view = NSImageView(image: NSImage(cgImage: shape, size: frame.size))
-        view.imageScaling = .scaleAxesIndependently
-        backing.contentView = view
-        return backing
-    }
-
-    /// Makes an empty, see-through window, one step below the menus so that it is behind them.
-    private static func plainPanel(_ frame: CGRect) -> NSPanel {
-        let panel = NSPanel(
-            contentRect: frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered,
-            defer: false)
-        panel.isReleasedWhenClosed = false
-        panel.isOpaque = false
-        panel.backgroundColor = .clear
-        panel.hasShadow = false
-        panel.ignoresMouseEvents = true
-        panel.level = NSWindow.Level(NSWindow.Level.popUpMenu.rawValue - 1)
-        return panel
-    }
-
-    /// Takes a picture of our own windows by their numbers, with nothing else in it.
-    /// DemoWindows.swift explains the macOS function that this uses.
-    private static func picture(ofNumbers windows: [Int]) throws -> CGImage {
-        guard
-            let found = dlsym(
-                UnsafeMutableRawPointer(bitPattern: -2), "CGWindowListCreateImageFromArray")
-        else { throw Problem(text: "this macOS can't take the picture") }
-        let takePicture = unsafeBitCast(found, to: TakePicture.self)
-
-        // The function wants the plain numbers, one after the other in memory.
-        var numbers = windows.map { UnsafeRawPointer(bitPattern: $0) }
-        let options: CGWindowImageOption = [.boundsIgnoreFraming, .bestResolution]
-        guard
-            let list = CFArrayCreate(nil, &numbers, numbers.count, nil),
-            let image = takePicture(.null, list, options.rawValue)?.takeRetainedValue()
-        else { throw Problem(text: "macOS gave no picture") }
-        return image
     }
 }
 #endif

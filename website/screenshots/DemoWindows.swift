@@ -118,7 +118,7 @@ nonisolated struct DemoWindowManager: WindowManaging {
 
 // MARK: - Taking the pictures
 
-/// Shows the main window and the pop-up, takes the six pictures and quits.
+/// Shows the main window, the pop-up and the settings, takes their pictures and quits.
 enum DemoPhotographer {
     /// A reason to stop. The script shows the text.
     private struct Problem: Error { let text: String }
@@ -155,30 +155,7 @@ enum DemoPhotographer {
             throw Problem(text: "connect a sharp (Retina) display first")
         }
 
-        // The main window. It is there as soon as the app has started, but its list is empty for a
-        // moment. The mouse goes straight through it, so the real pointer can't highlight anything.
-        try await wait("the main window didn't open") { NSApp.contentWindow?.isVisible == true }
-        guard let main = NSApp.contentWindow else { return }
-        main.ignoresMouseEvents = true
-        center(main, on: screen)
-        try await wait("the window list stayed empty") { model.hasScanned }
-        model.selection = DemoWindowManager.windows[0].id
-
-        try await wait("another app kept the keyboard, so the window didn't look active") {
-            NSApp.activate(ignoringOtherApps: true)
-            main.makeKeyAndOrderFront(nil)
-            return NSApp.isActive && main.isKeyWindow
-        }
-
-        // Give the list the keyboard, as a click on a window in it would. In macOS's words, the
-        // part of a window that has the keyboard is its "first responder", and a list is a
-        // "table view".
-        guard let list = tableView(in: main.contentView) else {
-            throw Problem(text: "the main window has no list")
-        }
-        main.makeFirstResponder(list)
-
-        try await photographBothLooks(main, name: "main")
+        try await photographMain(model, on: screen, name: "main")
 
         // The pop-up's two pages. Each gets a new window, so that nothing of the last page is left.
         for (name, showsWindow) in [("popup-list", false), ("popup-window", true)] {
@@ -191,6 +168,70 @@ enum DemoPhotographer {
             try await photographBothLooks(popup, on: backing, name: name)
             popup.orderOut(nil)
             backing.orderOut(nil)
+        }
+
+        // Last, because the sizes that it adds would show up in the other pictures too.
+        try await photographSettings(model, on: screen)
+    }
+
+    /// Takes the pictures of the main window.
+    private static func photographMain(
+        _ model: AppModel, on screen: NSScreen, name: String
+    ) async throws {
+        // The main window. It is there as soon as the app has started, but its list is empty for a
+        // moment. The mouse goes straight through it, so the real pointer can't highlight anything.
+        try await wait("the main window didn't open") { NSApp.contentWindow?.isVisible == true }
+        guard let main = NSApp.contentWindow else { return }
+        main.ignoresMouseEvents = true
+        center(main, on: screen)
+        try await wait("the window list stayed empty") { model.hasScanned }
+        model.selection = DemoWindowManager.windows[0].id
+
+        try await giveKeyboard(to: main)
+
+        // Give the list the keyboard, as a click on a window in it would. In macOS's words, the
+        // part of a window that has the keyboard is its "first responder", and a list is a
+        // "table view".
+        guard let list = tableView(in: main.contentView) else {
+            throw Problem(text: "the main window has no list")
+        }
+        main.makeFirstResponder(list)
+
+        try await photographBothLooks(main, name: name)
+    }
+
+    /// Takes the pictures of the settings, open on the Sizes tab. It has some sizes of its own by
+    /// then, and two ready-made ones are turned off.
+    private static func photographSettings(_ model: AppModel, on screen: NSScreen) async throws {
+        for size in [Resolution(1000, 1000), Resolution(1080, 1350), Resolution(1200, 628)] {
+            model.sizes.add(size)
+        }
+        model.sizes.show(Resolution(1400, 1050), false)
+        model.sizes.show(Resolution(1366, 768), false)
+
+        // The window opens on the tab that was used last. The Sizes tab is number 1, because
+        // computers start counting at 0.
+        UserDefaults.standard.set(1, forKey: "settingsTab")
+        let settings = SettingsWindow(model: model)
+        settings.show()
+        try await wait("the settings didn't open") { NSApp.settingsWindow?.isVisible == true }
+        guard let window = NSApp.settingsWindow else { return }
+        window.ignoresMouseEvents = true
+        center(window, on: screen)
+        try await giveKeyboard(to: window)
+
+        // Don't put the typing cursor in one of the boxes: it blinks.
+        window.makeFirstResponder(nil)
+        try await photographBothLooks(window, name: "settings-sizes")
+        window.close()
+    }
+
+    /// Puts one of our windows in front, so that it gets the keyboard and looks active.
+    private static func giveKeyboard(to window: NSWindow) async throws {
+        try await wait("another app kept the keyboard, so the window didn't look active") {
+            NSApp.activate(ignoringOtherApps: true)
+            window.makeKeyAndOrderFront(nil)
+            return NSApp.isActive && window.isKeyWindow
         }
     }
 
