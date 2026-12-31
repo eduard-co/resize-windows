@@ -332,21 +332,6 @@
             <p class="info">A copy of the real one. The buttons work.</p>
         </section>
 
-        <section class="win" id="win-main" aria-label="Resize Windows" style="--x: 43%; --y: 1.5%; --w: 560px">
-            <h2>Resize Windows</h2>
-            <!-- The Debug build's main window. In English it looks exactly like the normal one, so it uses the
-                 same picture. "debug.js" shows the Romanian one when someone asks for it. -->
-            <div class="scene" style="--shape: 1.406">
-                <picture>
-                    <source srcset="images/main-dark.png" media="(prefers-color-scheme: dark)">
-                    <img src="images/main-light.png" width="1880" height="1320" alt="The app’s main window, with a list of made-up windows and all sizes in three columns.">
-                </picture>
-            </div>
-            <p class="info">Language:
-                <button type="button" data-language="en" aria-pressed="true">English</button>
-                <button type="button" data-language="ro" aria-pressed="false">Romanian</button></p>
-        </section>
-
         <section class="win" id="win-menu" aria-label="The app’s Debug menu" style="--x: 41.5%; --y: 63%; --w: 392px">
             <h2>The app’s Debug menu</h2>
             <div class="text">
@@ -360,6 +345,21 @@
                 </ul>
             </div>
             <p class="info">5 items</p>
+        </section>
+
+        <section class="win" id="win-main" aria-label="Resize Windows" style="--x: 43%; --y: 1.5%; --w: 560px">
+            <h2>Resize Windows</h2>
+            <!-- The Debug build's main window. In English it looks exactly like the normal one, so it uses the
+                 same picture. "debug.js" shows the Romanian one when someone asks for it. -->
+            <div class="scene" style="--shape: 1.406">
+                <picture>
+                    <source srcset="images/main-dark.png" media="(prefers-color-scheme: dark)">
+                    <img src="images/main-light.png" width="1880" height="1320" alt="The app’s main window, with a list of made-up windows and all sizes in three columns.">
+                </picture>
+            </div>
+            <p class="info">Language:
+                <button type="button" data-language="en" aria-pressed="true">English</button>
+                <button type="button" data-language="ro" aria-pressed="false">Romanian</button></p>
         </section>
 
         <section class="win" id="win-page" aria-label="Live log of this page" style="--x: 69%; --y: 66%; --w: 320px; --h: 215px">
