@@ -46,7 +46,7 @@ struct ResolutionPickerView: View {
                     details
                 }
 
-                // The three columns of sizes, below the picture.
+                // The columns of sizes, below the picture.
                 sizes
             }
             .padding(.horizontal, 24)
@@ -92,26 +92,23 @@ struct ResolutionPickerView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// The three columns: 4:3, 16:9 and 16:10.
+    /// The columns: 4:3, 16:9 and 16:10, and the person's own sizes if they added any. The settings
+    /// decide which sizes are in them.
     private var sizes: some View {
         // The lines after the closing brace make the columns as tall as the longest one, instead of
         // filling the window. If the window can't be resized, they also turn the buttons off and
         // make them look faded.
         HStack(alignment: .top, spacing: 10) {
             // "ForEach" repeats what is inside it, here once for every column.
-            ForEach(AspectRatio.allCases) { ratio in
+            ForEach(model.sizes.groups) { group in
                 VStack(alignment: .leading, spacing: 0) {
-                    // The top of the column: a small rectangle with that shape, and its name.
-                    HStack(spacing: 7) {
-                        RatioSymbol(ratio: ratio)
-
-                        Text(ratio.rawValue).font(.headline).accessibilityAddTraits(.isHeader)
-                    }
-                    .padding(.horizontal, 8)
-                    .frame(height: 30)
+                    // The top of the column: a small picture and its name.
+                    SizeGroupTitle(group: group)
+                        .padding(.horizontal, 8)
+                        .frame(height: 30)
 
                     // One button for every size in the column.
-                    ForEach(ratio.resolutions) { sizeButton($0) }
+                    ForEach(model.sizes.sizes(in: group)) { sizeButton($0) }
                 }
                 .padding(6)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -253,6 +250,56 @@ private struct WindowTitle: View {
         }
         .frame(maxWidth: 420, alignment: .leading)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// The top of a column: its picture and its name. The settings use it too.
+struct SizeGroupTitle: View {
+    /// Which column it is.
+    let group: SizeGroup
+
+    var body: some View {
+        HStack(spacing: 7) {
+            SizeGroupSymbol(group: group)
+            Text(group.title).lineLimit(1)
+        }
+        .font(.headline)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// The picture for a column: a rectangle in the right shape, or a star for the person's own sizes.
+struct SizeGroupSymbol: View {
+    /// Which column it is.
+    let group: SizeGroup
+
+    /// "switch" picks the line that matches the kind of column.
+    var body: some View {
+        switch group {
+        case .ratio(let ratio):
+            RatioSymbol(ratio: ratio)
+
+        case .own:
+            Image(systemName: "star")
+                .imageScale(.small)
+                .foregroundStyle(.secondary)
+                .frame(width: 16)
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+/// An "extension" adds something new to code that already exists.
+extension SizeGroup {
+    /// The name people see. The shapes are called the same in every language.
+    var title: String {
+        switch self {
+        case .ratio(let ratio): return ratio.rawValue
+        case .own:
+            return String(
+                localized: "Yours", comment: "Short name of the column with the person's own sizes")
+        }
     }
 }
 

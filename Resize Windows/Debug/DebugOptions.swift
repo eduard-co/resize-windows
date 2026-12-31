@@ -72,7 +72,7 @@ final class DebugOptions: ObservableObject {
             let right = displays.map(\.frame.maxX).max() ?? 0
             let frame = CGRect(x: right, y: 0, width: 1920, height: 1080)
             let monitor = Display(
-                id: "pretend-monitor", frame: frame,
+                id: "pretend-monitor", name: "Pretend monitor", frame: frame,
                 visibleFrame: CGRect(x: right, y: 25, width: 1920, height: 1055))
             return displays + [monitor]
         }

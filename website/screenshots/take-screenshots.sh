@@ -68,7 +68,10 @@ change MyApp.swift \
     '= AppModel()' \
     '= AppModel(windowManager: DemoWindowManager())'
 change MyApp.swift \
-    'menuBar = MenuBarController(model: model) { [weak self] in self?.openMainWindow() }' \
+    'menuBar = MenuBarController(
+            model: model,
+            openApp: { [weak self] in self?.openMainWindow() },
+            openSettings: { [weak self] in self?.openSettings() })' \
     'DemoPhotographer.start(model: model)'
 
 # Act as if the app has its permission and opens at login, without asking macOS for either.
@@ -100,13 +103,15 @@ done
 
 # Leave out the Safari extension (the .appex file). Otherwise Safari would list it once more after
 # every build. "Release" is the app as people get it, not the version for developers.
+# The parts for developers are named too, because this list replaces the project's own.
 # "CODE_SIGN_IDENTITY=-" signs the demo for this Mac only, so no account is needed.
+# "CODE_SIGN_ENTITLEMENTS=" leaves out the folder shared with the Safari button, which needs one.
 echo "Building the demo app…"
 if ! xcodebuild build \
     -project "$work/code/Resize Windows.xcodeproj" -scheme "Resize Windows" \
     -configuration Release ONLY_ACTIVE_ARCH=YES -derivedDataPath "$work/build" \
-    "PRODUCT_BUNDLE_IDENTIFIER=$demo_id" 'EXCLUDED_SOURCE_FILE_NAMES=*.appex' \
-    CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
+    "PRODUCT_BUNDLE_IDENTIFIER=$demo_id" 'EXCLUDED_SOURCE_FILE_NAMES=*.appex Debug*.swift DebugIcon.icon' \
+    CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= CODE_SIGN_ENTITLEMENTS= \
     >"$work/build.log" 2>&1; then
     grep -E "error:" "$work/build.log" >&2 || tail -30 "$work/build.log" >&2
     exit 1

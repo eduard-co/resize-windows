@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- One folder that the app and its Safari button share. The app leaves the list of sizes there.
+         The name starts with the team that signs the app, which Xcode fills in. -->
+    <key>com.apple.security.application-groups</key>
+    <array>
+        <string>$(TeamIdentifierPrefix)$(SHARED_GROUP_NAME)</string>
+    </array>
+</dict>
+</plist>

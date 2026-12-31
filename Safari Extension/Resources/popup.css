@@ -47,6 +47,11 @@ body {
     -webkit-user-select: none;
 }
 
+/* Room for a fourth column, which holds the sizes the person added in the app. */
+body.wide {
+    width: 560px;
+}
+
 .quiet {
     color: var(--quiet);
 }
@@ -123,10 +128,10 @@ button:disabled {
     background: rgb(255 149 0 / 0.16);
 }
 
-/* The three columns, side by side and equally wide. */
+/* The columns, side by side and equally wide. "popup.js" fills in how many there are. */
 main {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(var(--count, 3), 1fr);
     gap: 8px;
     margin-top: 14px;
 }
@@ -152,6 +157,13 @@ h2 span {
     width: 16px;
     border: 1.3px solid var(--quiet);
     border-radius: 2px;
+}
+
+/* The star is a letter and not a drawn rectangle, so it needs no border. */
+h2 span.star {
+    border: 0;
+    color: var(--quiet);
+    text-align: center;
 }
 
 /* One size in a column. */

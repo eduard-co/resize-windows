@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { RATIOS, parseSize } from "../Safari Extension/Resources/sizes.js";
+import { RATIOS, columnsFor, loadColumns, parseSize } from "../Safari Extension/Resources/sizes.js";
 import {
     freeArea,
     isLargerThanScreen,
@@ -159,6 +159,30 @@ test("the sizes are the same as in the app", () => {
     const found = [...swift.matchAll(/^ *Resolution\((\d+), (\d+)\),$/gm)];
     const inApp = found.map((match) => [Number(match[1]), Number(match[2])]);
     assert.deepEqual(RATIOS.flatMap((ratio) => ratio.sizes), inApp);
+});
+
+test("sizes turned off in the app disappear, and own sizes get a column", () => {
+    const columns = columnsFor({ own: [[1000, 1000]], hidden: [[800, 600]] });
+    assert.equal(columns.length, 4);
+    assert.ok(!columns[0].sizes.some(([width]) => width === 800));
+    assert.deepEqual(columns[3], { isOwn: true, sizes: [[1000, 1000]] });
+
+    // Without any 4:3 sizes, that column is gone.
+    const without = columnsFor({ hidden: RATIOS[0].sizes });
+    assert.deepEqual(without.map((column) => column.name), ["16:9", "16:10"]);
+});
+
+test("a damaged or missing answer gives the ready-made sizes", async () => {
+    const damaged = [undefined, null, {}, { own: "x", hidden: [[1], ["a", 2], null] }, { own: [[5, 5]] }];
+    for (const answer of damaged) assert.deepEqual(columnsFor(answer), RATIOS);
+
+    // Safari can refuse, or never answer at all.
+    const ask = (sendNativeMessage) => loadColumns({ runtime: { sendNativeMessage } }, 20);
+    assert.deepEqual(await ask(() => Promise.reject(new Error("No"))), RATIOS);
+    assert.deepEqual(await ask(() => new Promise(() => {})), RATIOS);
+
+    const good = await ask(async () => ({ own: [[1000, 1000]], hidden: [] }));
+    assert.equal(good.length, 4);
 });
 
 test("every text exists in English and Romanian", () => {

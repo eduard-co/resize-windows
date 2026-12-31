@@ -80,8 +80,18 @@ final class AppModel: ObservableObject {
     /// The name under which that setting is saved.
     private static let remembersLayoutsKey = "remembersLayouts"
 
-    /// The helper that remembers the places and puts the windows back.
-    private let layoutKeeper: LayoutKeeper
+    /// The helper that remembers the places and puts the windows back. The settings show what it
+    /// remembers.
+    let layoutKeeper: LayoutKeeper
+
+    /// The sizes to show: the ready-made ones without those that were turned off, and the person's
+    /// own. People change it in the settings, and every change is saved right away.
+    @Published var sizes: SizeList {
+        didSet { if sizes != oldValue { sizeStorage.save(sizes) } }
+    }
+
+    /// The helper that saves those sizes.
+    private let sizeStorage: SizeStorage
 
     /// The helper that finds and resizes the real windows.
     /// See WindowManaging.swift for what it can do, and AccessibilityWindowManager.swift for how.
@@ -89,8 +99,12 @@ final class AppModel: ObservableObject {
 
     /// Sets everything up when the app starts. Normally this uses the real window manager, but
     /// a test could pass in a pretend one instead.
-    init(windowManager: any WindowManaging = AccessibilityWindowManager()) {
+    init(
+        windowManager: any WindowManaging = AccessibilityWindowManager(),
+        sizeStorage: SizeStorage = SizeStorage()
+    ) {
         self.windowManager = windowManager
+        self.sizeStorage = sizeStorage
         layoutKeeper = LayoutKeeper(windowManager: windowManager)
 
         // Read the saved setting. "?? true" means: if nothing was saved yet, use true.
@@ -98,6 +112,10 @@ final class AppModel: ObservableObject {
 
         // This one is off until someone turns it on. "bool" answers false if nothing was saved.
         remembersLayouts = UserDefaults.standard.bool(forKey: Self.remembersLayoutsKey)
+
+        // Read the saved sizes, and make sure that the Safari button has the same ones.
+        sizes = sizeStorage.load()
+        sizeStorage.share(sizes)
     }
 
     /// Starts or stops remembering where windows are, depending on the setting. The app also calls
@@ -125,6 +143,16 @@ final class AppModel: ObservableObject {
 
             // Take a break. A nanosecond is a billionth of a second, so this is one second.
             try? await Task.sleep(nanoseconds: 1_000_000_000)
+        }
+    }
+
+    /// Checks every second whether we still have permission, for as long as the settings show it.
+    /// Unlike the function above, this one doesn't stop once the answer is yes.
+    func watchPermission() async {
+        while !Task.isCancelled {
+            let isGranted = AccessibilityPermission.isGranted
+            if hasPermission != isGranted { hasPermission = isGranted }
+            try? await Task.sleep(for: .seconds(1))
         }
     }
 

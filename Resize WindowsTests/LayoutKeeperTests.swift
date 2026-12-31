@@ -60,6 +60,42 @@ final class LayoutKeeperTests: XCTestCase {
         await assertFrame(of: window, is: mobile)
     }
 
+    /// The settings list every set of displays we know, and can forget the ones not in use.
+    func testListsAndForgetsSets() async throws {
+        displays = [laptop, monitor]
+        let window = await manager.add(CGRect(x: 1600, y: 100, width: 800, height: 600))
+        await wait(rounds: 3)
+        XCTAssertEqual(keeper.remembered.map(\.isConnected), [true])
+        XCTAssertEqual(keeper.remembered.map(\.windowCount), [1])
+
+        let thrown = CGRect(x: 0, y: 25, width: 800, height: 600)
+        await change(to: [laptop], macOSMoves: [window: thrown])
+        await wait(rounds: 3)
+
+        // The connected one is first.
+        XCTAssertEqual(keeper.remembered.map(\.isConnected), [true, false])
+        XCTAssertEqual(keeper.remembered.first?.id, DisplaySetup([laptop]))
+
+        // After forgetting the desk, the window stays where macOS puts it.
+        keeper.forget(try XCTUnwrap(DisplaySetup([laptop, monitor])))
+        XCTAssertEqual(keeper.remembered.count, 1)
+        await change(to: [laptop, monitor], macOSMoves: [:])
+        await assertFrame(of: window, is: thrown)
+    }
+
+    /// The MacBook's own screen comes first in the name, whatever the order.
+    func testNamesOfSets() {
+        let builtIn = Display(
+            id: "a", name: "Built-in", isBuiltIn: true, frame: laptop.frame,
+            visibleFrame: laptop.visibleFrame)
+        let other = Display(
+            id: "b", name: "A monitor", frame: monitor.frame, visibleFrame: monitor.visibleFrame)
+
+        XCTAssertEqual(RememberedDisplays.Names([other, builtIn]).text, "Built-in + A monitor")
+        XCTAssertTrue(RememberedDisplays.Names([builtIn]).isOnlyBuiltIn)
+        XCTAssertFalse(RememberedDisplays.Names([other, builtIn]).isOnlyBuiltIn)
+    }
+
     /// The monitor alone, with the MacBook closed, is a set of its own too.
     func testTheMonitorAloneIsAnotherSet() async {
         // Alone, the monitor is the main display, so it starts at 0.

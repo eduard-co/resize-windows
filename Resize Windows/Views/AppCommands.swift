@@ -1,5 +1,6 @@
 // This file adds to the menus at the top of the screen, next to the Apple logo. The app gets its
-// own "Resize" menu, with the same sizes as the main window, and two links under "Help".
+// own "Resize" menu, with the same sizes as the main window, "Settings…" in the app menu, and two links
+// under "Help".
 //
 // The small icon near the clock opens something else. See MenuBarController.swift.
 
@@ -12,8 +13,25 @@ struct AppCommands: Commands {
     /// menus too.
     @ObservedObject var model: AppModel
 
+    /// The AppDelegate in MyApp.swift, which opens the app's windows.
+    let appDelegate: AppDelegate
+
+    /// A tool that SwiftUI lends us for opening one of the app's windows.
+    @Environment(\.openWindow) private var openWindow
+
     /// The menus we add or change.
     var body: some Commands {
+        // The menus are made at every start, also when the main window stays closed. So this is a
+        // good place to show the rest of the app how to open that window. "let _" means that we
+        // don't need an answer.
+        let _ = appDelegate.rememberHowToOpen { openWindow(id: MyApp.mainWindowID) }
+
+        // "Settings…" in the menu with the app's name. Command-comma does the same in every app.
+        CommandGroup(replacing: .appSettings) {
+            Button("Settings…") { appDelegate.openSettings() }
+                .keyboardShortcut(",", modifiers: .command)
+        }
+
         // Our own menu. What is in it is described further down.
         CommandMenu(Self.resizeMenuName) { ResizeMenu(model: model) }
 
@@ -65,10 +83,10 @@ private struct ResizeMenu: View {
         Divider()
 
         // "ForEach" makes one item for everything in a list. Here: a submenu for each shape
-        // (4:3, 16:9 and 16:10), with that shape's sizes inside.
-        ForEach(AspectRatio.allCases) { ratio in
-            Menu(ratio.rawValue) {
-                ForEach(ratio.resolutions) { sizeItem($0) }
+        // (4:3, 16:9 and 16:10) with that shape's sizes inside, and one for the person's own sizes.
+        ForEach(model.sizes.groups) { group in
+            Menu(group.title) {
+                ForEach(model.sizes.sizes(in: group)) { sizeItem($0) }
             }
         }
 

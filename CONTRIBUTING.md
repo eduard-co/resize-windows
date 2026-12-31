@@ -66,6 +66,12 @@ to the table in the README. The tests check the order and the ratio.
 Add it to `Safari Extension/Resources/sizes.js` too, for the Safari button.
 If the longest column gets longer, also add 28 to `minimumHeight` in `ContentView.swift`.
 
+## Settings and the shared folder
+
+The app leaves the person's sizes in an app group folder for the Safari button. The group's name
+starts with your team, so it needs no setup. If you use **Sign to Run Locally**, there is no team and
+no folder, and the button shows the ready-made sizes.
+
 ## Text and languages
 
 All text lives in `Resize Windows/Localizable.xcstrings`, with English as the source. Building in
@@ -74,6 +80,8 @@ the Xcode app adds new text to it, as long as the code uses a literal in a Swift
 is missing. The test reads the file through the link `Resize WindowsTests/Catalog.json`.
 
 Pass numbers into text as `String(number)`, so that sizes and codes don't get thousands separators.
+The exception is a count that changes the words around it, such as "%lld windows". Pass the number
+itself, and use **Vary by Plural** in Xcode for every language.
 
 To add a language, open the file in Xcode, click **+** at the bottom of its sidebar and translate
 every entry. Use the names Apple uses in that language for macOS screens and commands, then add the

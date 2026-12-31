@@ -8,11 +8,13 @@
 // Nothing is saved on the Mac: when the app quits, the photos are gone.
 
 import AppKit
+import Combine
 
 /// Remembers where the windows are for each combination of displays, and puts them back.
 ///
-/// A "class" is something that everyone who uses it shares.
-final class LayoutKeeper {
+/// A "class" is something that everyone who uses it shares. "ObservableObject" and "@Published" let
+/// the settings redraw by themselves when the list below changes.
+final class LayoutKeeper: ObservableObject {
     /// How long the displays have to stay the same before we move anything, in seconds. Connecting
     /// a monitor makes them change several times in a row, and macOS moves windows itself first.
     static let calmTime: TimeInterval = 2
@@ -28,6 +30,13 @@ final class LayoutKeeper {
 
     /// The places we remember. First look up the displays, then the window.
     private var layouts: [DisplaySetup: [WindowInfo.ID: WindowPlace]] = [:]
+
+    /// The sets of displays we remember, for the settings to show. The connected one comes first.
+    @Published private(set) var remembered: [RememberedDisplays] = []
+
+    /// What the displays in each set are called. macOS only tells us while they are connected, so we
+    /// have to write it down.
+    private var names: [DisplaySetup: RememberedDisplays.Names] = [:]
 
     /// The newest photo. It only counts once the next one is taken. If the displays change before
     /// that, it may show windows that macOS was already moving, so then we throw it away.
@@ -99,8 +108,43 @@ final class LayoutKeeper {
         changedAt = nil
         waiting = [:]
 
+        names = [:]
+        updateRemembered()
+
         // If we are in the middle of moving windows, this makes that stop too.
         changeCount += 1
+    }
+
+    /// Forgets the places for one set of displays. The settings have a button for it.
+    func forget(_ setup: DisplaySetup) {
+        layouts[setup] = nil
+        updateRemembered()
+    }
+
+    /// Makes the list for the settings again.
+    private func updateRemembered() {
+        // The newest photo doesn't count yet, but its windows would be missing from the list.
+        var counts = layouts.mapValues(\.count)
+        if let lastSetup, let newest {
+            counts[lastSetup] = Set(newest.keys).union((layouts[lastSetup] ?? [:]).keys).count
+        }
+
+        // "compactMap" makes a new list and leaves out every nil. A set without windows is only
+        // worth showing if it is the one in use.
+        let list = counts.compactMap { setup, count -> RememberedDisplays? in
+            let isConnected = setup == lastSetup
+            guard let names = names[setup], count > 0 || isConnected else { return nil }
+            return RememberedDisplays(
+                id: setup, names: names, windowCount: count, isConnected: isConnected)
+        }
+
+        // The connected set goes first, and the others are in alphabetical order.
+        let sorted = list.sorted {
+            $0.isConnected == $1.isConnected ? $0.name < $1.name : $0.isConnected
+        }
+
+        // Only say that something changed if it did, so that nothing is redrawn for no reason.
+        if remembered != sorted { remembered = sorted }
     }
 
     // MARK: - What happens every two seconds
@@ -121,6 +165,11 @@ final class LayoutKeeper {
         // Normally macOS warns us. But if the Mac was asleep, we can be the first to notice.
         if let lastSetup, lastSetup != setup, changedAt == nil { displaysChanged(at: time) }
         lastSetup = setup
+        names[setup] = RememberedDisplays.Names(displays)
+
+        // Whatever happens below, the settings have to show the result. "defer" does something at
+        // the very end.
+        defer { updateRemembered() }
 
         // Nothing changed, so just take the next photo.
         guard let changedAt else {

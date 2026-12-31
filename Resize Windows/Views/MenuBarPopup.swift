@@ -42,6 +42,7 @@ struct MenuBarPopup: View {
 
     /// Pieces of code from `MenuBarController`, to run when a button is clicked.
     let openApp: () -> Void
+    let openSettings: () -> Void
     let close: () -> Void
 
     /// The app's shared memory, the same one the main window uses.
@@ -112,6 +113,8 @@ struct MenuBarPopup: View {
     /// The first page: the list, or a message if there is nothing to list.
     private var listPage: some View {
         VStack(spacing: 10) {
+            header
+
             if !model.hasPermission {
                 PopupMessage(
                     color: .accentColor,
@@ -147,6 +150,42 @@ struct MenuBarPopup: View {
         }
         .padding(.top, 8)
         .padding(.bottom, 12)
+    }
+
+    /// The line at the top: the title with the number of windows, and the gear for the settings.
+    /// Without a list, only the gear is there.
+    private var header: some View {
+        HStack(spacing: 8) {
+            if showsList {
+                HStack {
+                    Text("Open windows").accessibilityAddTraits(.isHeader)
+                    Spacer()
+                    Text(verbatim: String(windows.count)).monospacedDigit()
+                }
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+            } else {
+                Spacer()
+            }
+
+            Button(action: openSettings) {
+                Image(systemName: "gearshape")
+                    .foregroundStyle(.secondary)
+                    .frame(width: 26, height: 26)
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Settings…")
+            .help("Settings…")
+        }
+        .padding(.leading, 16)
+        .padding(.trailing, 10)
+        .padding(.bottom, -10)
+    }
+
+    /// Is there a list of windows to show?
+    private var showsList: Bool {
+        model.hasPermission && model.hasScanned && !windows.isEmpty
     }
 
     /// Minimized windows are left out, because you can't see them change.
@@ -193,30 +232,18 @@ private struct PopupWindowList: View {
     /// With more windows than this, the list scrolls.
     private static let visibleRows = 9
 
-    /// A small title with the number of windows, and the rows under it.
+    /// The rows below each other.
     var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Text("Open windows").accessibilityAddTraits(.isHeader)
-                Spacer()
-                Text(verbatim: String(windows.count)).monospacedDigit()
-            }
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(.secondary)
-            .padding(.horizontal, 8)
-            .frame(height: 26)
-
-            // A scrolling list takes all the room it gets, so tell it exactly how tall to be.
-            ScrollView {
-                VStack(spacing: 0) {
-                    ForEach(windows) { window in
-                        PopupWindowRow(window: window) { pick(window) }
-                            .frame(height: Self.rowHeight)
-                    }
+        // A scrolling list takes all the room it gets, so tell it exactly how tall to be.
+        ScrollView {
+            VStack(spacing: 0) {
+                ForEach(windows) { window in
+                    PopupWindowRow(window: window) { pick(window) }
+                        .frame(height: Self.rowHeight)
                 }
             }
-            .frame(height: Self.rowHeight * CGFloat(min(windows.count, Self.visibleRows)))
         }
+        .frame(height: Self.rowHeight * CGFloat(min(windows.count, Self.visibleRows)))
         .padding(.horizontal, 8)
     }
 }
@@ -281,12 +308,32 @@ private struct WindowPage: View {
     /// The size under the pointer, shown in the preview.
     @State private var hovered: Resolution?
 
-    /// The shape the person picked. It is empty at first, and then the closest shape is used.
-    @State private var pickedRatio: AspectRatio?
+    /// The group of sizes the person picked. It is empty at first, and then the best one is used.
+    @State private var pickedGroup: SizeGroup?
 
-    /// The shape to show sizes for.
-    private var ratio: AspectRatio {
-        pickedRatio ?? .closest(to: Resolution(window.size))
+    /// The groups to choose from: 4:3, 16:9, 16:10 and the person's own sizes. A group without any
+    /// size that fits on the window's screen is left out.
+    private var groups: [SizeGroup] {
+        model.sizes.groups.filter { !fittingSizes(in: $0).isEmpty }
+    }
+
+    /// The sizes in a group that fit on the window's screen.
+    private func fittingSizes(in group: SizeGroup) -> [Resolution] {
+        model.sizes.sizes(in: group).filter { !window.isLargerThanScreen($0) }
+    }
+
+    /// The group to show, or nil if there are none.
+    private var group: SizeGroup? {
+        // What the person picked comes first, unless it has disappeared in the meantime.
+        if let pickedGroup, groups.contains(pickedGroup) { return pickedGroup }
+
+        // If the window has one of the person's own sizes, start there.
+        let current = Resolution(window.size)
+        if groups.contains(.own), model.sizes.own.contains(current) { return .own }
+
+        // Otherwise take the shape that looks most like the window.
+        let ratios = AspectRatio.allCases.filter { groups.contains(.ratio($0)) }
+        return AspectRatio.closest(to: current, in: ratios).map(SizeGroup.ratio) ?? groups.first
     }
 
     /// From top to bottom: the name, the preview, the sizes, and the line with the buttons. If the
@@ -305,10 +352,15 @@ private struct WindowPage: View {
 
                 if let blocker = window.resizeBlocker {
                     ResizeBlockerView(blocker: blocker)
-                } else {
-                    ratioPicker
-                    sizes
+                } else if let group {
+                    groupPicker(picked: group)
+                    sizes(in: group)
                     problem
+                } else {
+                    Text("None of your sizes fit on this display.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .padding(.vertical, 8)
                 }
             }
             .padding(.horizontal, 12)
@@ -345,19 +397,24 @@ private struct WindowPage: View {
         .frame(height: 44)
     }
 
-    /// The three shapes: 4:3, 16:9 and 16:10.
-    private var ratioPicker: some View {
+    /// The groups side by side. A click picks one.
+    private func groupPicker(picked: SizeGroup) -> some View {
         HStack(spacing: 0) {
-            ForEach(AspectRatio.allCases) { option in
-                let isPicked = option == ratio
+            ForEach(groups) { option in
+                let isPicked = option == picked
 
                 Button {
                     // The number of sizes can change, so the pop-up may grow or shrink a little.
-                    withAnimation(PopupStyle.changingPage) { pickedRatio = option }
+                    withAnimation(PopupStyle.changingPage) { pickedGroup = option }
                 } label: {
-                    HStack(spacing: 6) {
-                        RatioSymbol(ratio: option)
-                        Text(option.rawValue).fontWeight(isPicked ? .semibold : .medium)
+                    HStack(spacing: 5) {
+                        SizeGroupSymbol(group: option)
+
+                        // In some languages the name of the own sizes is long. Then make it smaller.
+                        Text(option.title)
+                            .fontWeight(isPicked ? .semibold : .medium)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                     }
                     .font(.callout)
                     .foregroundStyle(isPicked ? .primary : .secondary)
@@ -373,16 +430,14 @@ private struct WindowPage: View {
         .background(.primary.opacity(0.06), in: Capsule())
     }
 
-    /// The sizes in that shape that fit on the window's screen, two on each line.
-    private var sizes: some View {
-        let fitting = ratio.resolutions.filter { !window.isLargerThanScreen($0) }
-
+    /// The sizes in that group that fit on the window's screen, two on each line.
+    private func sizes(in group: SizeGroup) -> some View {
         // Two columns that share the width equally.
         let columns = [GridItem(.flexible(), spacing: 8), GridItem(.flexible())]
 
         // "Lazy" is only part of the name. It is a grid that fills one line after another.
         return LazyVGrid(columns: columns, spacing: 8) {
-            ForEach(fitting) { sizeButton($0) }
+            ForEach(fittingSizes(in: group)) { sizeButton($0) }
         }
     }
 

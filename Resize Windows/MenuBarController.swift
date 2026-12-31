@@ -39,8 +39,11 @@ final class MenuBarController: NSObject {
     /// moment after that click, so `state.isOpen` alone can't tell.
     private var isShown = false
 
-    /// `openApp` is a piece of code to run when someone clicks "Open Resize Windows".
-    init(model: AppModel, openApp: @escaping () -> Void) {
+    /// `openApp` is a piece of code to run when someone clicks "Open Resize Windows", and
+    /// `openSettings` is the same for the gear.
+    init(
+        model: AppModel, openApp: @escaping () -> Void, openSettings: @escaping () -> Void
+    ) {
         panel = PopupPanel()
         super.init()
 
@@ -50,6 +53,10 @@ final class MenuBarController: NSObject {
             openApp: { [weak self] in
                 self?.close()
                 openApp()
+            },
+            openSettings: { [weak self] in
+                self?.close()
+                openSettings()
             },
             close: { [weak self] in self?.close() }
         )

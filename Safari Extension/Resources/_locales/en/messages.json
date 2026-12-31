@@ -17,6 +17,9 @@
     "customSize": {
         "message": "Custom size"
     },
+    "yours": {
+        "message": "Yours"
+    },
     "width": {
         "message": "Width"
     },

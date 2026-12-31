@@ -30,6 +30,44 @@ nonisolated struct DisplaySetup: Hashable, Sendable {
     }
 }
 
+/// One set of displays, the way the settings show it.
+nonisolated struct RememberedDisplays: Identifiable, Equatable, Sendable {
+    /// What the displays are called.
+    struct Names: Equatable, Sendable {
+        /// All names in one text, such as "Built-in Retina Display + Studio Display".
+        let text: String
+
+        /// Is this the MacBook's own screen and nothing else?
+        let isOnlyBuiltIn: Bool
+
+        /// Puts the names together. The MacBook's own screen goes first.
+        init(_ displays: [Display]) {
+            let sorted = displays.sorted {
+                $0.isBuiltIn == $1.isBuiltIn ? $0.name < $1.name : $0.isBuiltIn
+            }
+
+            text = sorted.map(\.name).joined(separator: " + ")
+            isOnlyBuiltIn = displays.allSatisfy(\.isBuiltIn)
+        }
+    }
+
+    /// Which displays these are. It also tells one row in the settings apart from another.
+    let id: DisplaySetup
+
+    /// Their names.
+    let names: Names
+
+    /// How many windows have a place in this set.
+    let windowCount: Int
+
+    /// Are these the displays that are connected right now?
+    let isConnected: Bool
+
+    /// Two shortcuts, so that nobody has to write "names" in between.
+    var name: String { names.text }
+    var isOnlyBuiltIn: Bool { names.isOnlyBuiltIn }
+}
+
 /// Where one window was: on which display, where on that display, and how big.
 nonisolated struct WindowPlace: Hashable, Sendable {
     /// The id of the display.

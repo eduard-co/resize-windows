@@ -17,6 +17,9 @@
     "customSize": {
         "message": "Dimensiune personalizată"
     },
+    "yours": {
+        "message": "Ale dvs."
+    },
     "width": {
         "message": "Lățime"
     },

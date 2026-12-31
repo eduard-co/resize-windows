@@ -318,6 +318,8 @@ actor AccessibilityWindowManager: WindowManaging {
         let displays = NSScreen.screens.map {
             Display(
                 id: displayID(of: $0),
+                name: $0.localizedName,
+                isBuiltIn: displayNumber(of: $0).map { CGDisplayIsBuiltin($0) != 0 } ?? false,
                 frame: ScreenGeometry.flipped($0.frame, primaryDisplayHeight: primary.frame.height),
                 visibleFrame: ScreenGeometry.flipped(
                     $0.visibleFrame, primaryDisplayHeight: primary.frame.height))
@@ -336,13 +338,22 @@ actor AccessibilityWindowManager: WindowManaging {
     @MainActor
     private static func displayID(of screen: NSScreen) -> String {
         // macOS numbers the displays, but it can hand out other numbers next time. So use that
-        // number only to ask for the lasting code. 0 stands for a display that doesn't really exist.
-        let key = NSDeviceDescriptionKey("NSScreenNumber")
+        // number only to ask for the lasting code.
         guard
-            let number = screen.deviceDescription[key] as? CGDirectDisplayID, number != 0,
+            let number = displayNumber(of: screen),
             let code = CGDisplayCreateUUIDFromDisplayID(number)?.takeRetainedValue()
         else { return "" }
 
         return CFUUIDCreateString(nil, code) as String
+    }
+
+    /// The number macOS uses for this display right now, or nil if it doesn't really exist.
+    @MainActor
+    private static func displayNumber(of screen: NSScreen) -> CGDirectDisplayID? {
+        let key = NSDeviceDescriptionKey("NSScreenNumber")
+        let number = screen.deviceDescription[key] as? CGDirectDisplayID
+
+        // 0 stands for a pretend display.
+        return number == 0 ? nil : number
     }
 }

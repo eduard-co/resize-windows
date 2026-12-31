@@ -11,12 +11,124 @@
         }
       }
     },
+    "%@ of %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ of %2$@"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ din %2$@"
+          }
+        }
+      }
+    },
+    "%lld windows" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld window"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld windows"
+                }
+              }
+            }
+          }
+        },
+        "ro" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ferestre"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fereastră"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld de ferestre"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "A window's place is remembered until it closes or Resize Windows quits." : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locul unei ferestre este reținut până când se închide fereastra sau aplicația Resize Windows."
+          }
+        }
+      }
+    },
+    "Accessibility access" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acces la Accesibilitate"
+          }
+        }
+      }
+    },
+    "Add" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adăugați"
+          }
+        }
+      }
+    },
     "Allow Accessibility access" : {
       "localizations" : {
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Permiteți accesul la Accesibilitate"
+          }
+        }
+      }
+    },
+    "Allowed" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permis"
+          }
+        }
+      }
+    },
+    "Already in the list" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Există deja în listă"
           }
         }
       }
@@ -37,12 +149,32 @@
         }
       }
     },
+    "At login, only the menu bar icon appears." : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La login apare doar pictograma din bara de meniu."
+          }
+        }
+      }
+    },
     "Back" : {
       "localizations" : {
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Înapoi"
+          }
+        }
+      }
+    },
+    "Button in Safari" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buton în Safari"
           }
         }
       }
@@ -97,6 +229,16 @@
         }
       }
     },
+    "Connected now" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "În uz acum"
+          }
+        }
+      }
+    },
     "Current size" : {
       "localizations" : {
         "ro" : {
@@ -137,12 +279,72 @@
         }
       }
     },
+    "Displays" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monitoare"
+          }
+        }
+      }
+    },
+    "Forget" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uitați"
+          }
+        }
+      }
+    },
+    "Forget %@" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uitați %@"
+          }
+        }
+      }
+    },
     "Full screen" : {
       "localizations" : {
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pe tot ecranul"
+          }
+        }
+      }
+    },
+    "General" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "General"
+          }
+        }
+      }
+    },
+    "Gives web pages an exact size." : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dă paginilor web o dimensiune exactă."
+          }
+        }
+      }
+    },
+    "Gives web pages an exact size. Turn it on under Extensions." : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dă paginilor web o dimensiune exactă. Se activează la Extensii."
           }
         }
       }
@@ -227,12 +429,62 @@
         }
       }
     },
+    "Needed to see and resize other apps' windows." : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesar pentru a vedea și redimensiona ferestrele altor aplicații."
+          }
+        }
+      }
+    },
     "No open windows" : {
       "localizations" : {
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nicio fereastră deschisă"
+          }
+        }
+      }
+    },
+    "None of your sizes fit on this display." : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicio dimensiune din listă nu încape pe acest ecran."
+          }
+        }
+      }
+    },
+    "Not allowed" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepermis"
+          }
+        }
+      }
+    },
+    "Off" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dezactivat"
+          }
+        }
+      }
+    },
+    "On" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activat"
           }
         }
       }
@@ -263,6 +515,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deschideți Resize Windows"
+          }
+        }
+      }
+    },
+    "Open Safari Settings" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deschideți configurările Safari"
           }
         }
       }
@@ -323,6 +585,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rețineți ferestrele per monitor"
+          }
+        }
+      }
+    },
+    "Remembered displays" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monitoare reținute"
+          }
+        }
+      }
+    },
+    "Remove %@" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminați %@"
           }
         }
       }
@@ -408,6 +690,56 @@
         }
       }
     },
+    "Settings…" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurări…"
+          }
+        }
+      }
+    },
+    "Show All" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afișați-le pe toate"
+          }
+        }
+      }
+    },
+    "Show the window when the app opens" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afișați fereastra la deschiderea aplicației"
+          }
+        }
+      }
+    },
+    "Sizes" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dimensiuni"
+          }
+        }
+      }
+    },
+    "Sizes to show" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dimensiuni afișate"
+          }
+        }
+      }
+    },
     "That window is in full screen. Leave full screen first, then try again." : {
       "localizations" : {
         "ro" : {
@@ -444,6 +776,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aplicația a refuzat redimensionarea ferestrei (eroarea %@)."
+          }
+        }
+      }
+    },
+    "The list is full. Remove a size first." : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista este plină. Eliminați mai întâi o dimensiune."
+          }
+        }
+      }
+    },
+    "The main window, the menu bar and the Safari button show these sizes." : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fereastra principală, bara de meniu și butonul din Safari afișează aceste dimensiuni."
           }
         }
       }
@@ -520,6 +872,27 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lățimea listei de ferestre"
+          }
+        }
+      }
+    },
+    "Your sizes" : {
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dimensiunile dvs."
+          }
+        }
+      }
+    },
+    "Yours" : {
+      "comment" : "Short name of the column with the person's own sizes",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ale dvs."
           }
         }
       }

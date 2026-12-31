@@ -20,19 +20,22 @@ layouts. See it at <https://eduard-co.github.io/resize-windows>.
   | 16:9 | 960 × 540, 1024 × 576, 1280 × 720, 1366 × 768, 1600 × 900, 1920 × 1080, 2560 × 1440, 3840 × 2160 |
   | 16:10 | 1024 × 640, 1280 × 800, 1440 × 900, 1680 × 1050, 1920 × 1200, 2560 × 1600, 2880 × 1800 |
 
+- Keeps up to 8 sizes of your own beside them, and hides the ones you never use. Choose them in
+  **Settings > Sizes**.
 - Previews a size on a small picture of your display when you point at it.
 - Takes a custom width and height, and remembers the last one you typed.
 - Centers the window on its display as it resizes. Turn this off with the checkbox under the list,
   and the window stays as close as possible to where it was.
 - Keeps the resized window on its display, and marks the sizes that are larger than the screen.
 - Stays in the menu bar when you close its window, and shows a Dock icon only while the window is
-  visible. Click the menu bar icon to resize a window, reopen the app's window or quit.
+  visible. Click the menu bar icon to resize a window, reopen the app's window, open the settings or
+  quit.
 - Remembers where your windows are for each set of displays, if you turn on **Remember windows per
-  display** under the list. Unplug your monitor and the windows go to their places on the MacBook;
+  display** in **Settings > Displays**. Unplug your monitor and the windows go to their places on the MacBook;
   plug it back in and they return to the monitor. The MacBook alone, a monitor alone and both
   together each have their own layout.
-- Opens when you log in, if you turn on **Open at login** under the list. It then starts with only
-  its menu bar icon.
+- Opens when you log in, if you turn on **Open at login** in **Settings > General**. It then starts
+  with only its menu bar icon. You can also have it start that way every time.
 - Offers the same sizes for the selected window in the **Resize** menu at the top of the screen.
 - Adds a Safari button that gives the web page itself an exact size. See
   [Safari button](#safari-button).
@@ -65,6 +68,9 @@ makes the window larger than the size you pick by exactly the space Safari's own
 2. In Safari, turn on **Resize Windows** under Safari > Settings > Extensions.
 3. Click the new button in the toolbar and pick a size.
 
+**Settings > General** in the app shows whether the button is on. The button offers the sizes you
+chose under **Settings > Sizes**.
+
 If it isn't in the list, turn on **Show features for web developers** under Safari > Settings >
 Advanced, then **Allow unsigned extensions** under Developer.
 
@@ -93,6 +99,7 @@ Advanced, then **Allow unsigned extensions** under Developer.
 - [x] App icon
 - [x] Safari button that resizes the page
 - [x] Window layouts for each set of displays
+- [x] Settings window, with your own sizes
 - [ ] Signed and notarized download
 
 ## Development

@@ -16,6 +16,12 @@ nonisolated struct Display: Hashable, Sendable {
     /// if macOS doesn't know the display.
     var id = ""
 
+    /// The name macOS shows for it, such as "Built-in Retina Display".
+    var name = ""
+
+    /// Is it the MacBook's own screen?
+    var isBuiltIn = false
+
     /// The whole display.
     let frame: CGRect
 

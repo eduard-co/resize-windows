@@ -206,7 +206,8 @@ enum DemoPhotographer {
         let state = PopupState()
         state.isOpen = true
         state.showsWindow = showsWindow
-        let content = MenuBarPopup(state: state, openApp: {}, close: {}).environmentObject(model)
+        let content = MenuBarPopup(state: state, openApp: {}, openSettings: {}, close: {})
+            .environmentObject(model)
 
         // The real pop-up's window is much taller than what is in it, and the rest is see-through.
         // Here it is only as tall as needed, plus room for the shadow at the bottom.

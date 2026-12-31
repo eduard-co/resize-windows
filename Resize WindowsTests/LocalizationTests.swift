@@ -33,18 +33,21 @@ final class LocalizationTests: XCTestCase {
             guard entry.shouldTranslate ?? true else { continue }
 
             for language in languages {
-                // Step 3: there must be a finished translation, and it can't be blank.
-                let unit = entry.localizations?[language]?.stringUnit
-                guard let unit, unit.state == "translated", !unit.value.isEmpty else {
-                    XCTFail("\(language) is missing: \(key)")
-                    continue
-                }
+                // Step 3: there must be a finished translation, and it can't be blank. A text with a
+                // number in it has several, such as "1 window" and "2 windows".
+                let units = entry.localizations?[language]?.units ?? []
+                XCTAssertFalse(units.isEmpty, "\(language) is missing: \(key)")
 
-                // Step 4: the translation needs as many blanks to fill in as the English.
-                let source = entry.localizations?["en"]?.stringUnit?.value ?? key
-                XCTAssertEqual(
-                    placeholderCount(unit.value), placeholderCount(source),
-                    "\(language) fills in a different number of values: \(key)")
+                for unit in units {
+                    XCTAssertEqual(unit.state, "translated", "\(language) isn't finished: \(key)")
+                    XCTAssertFalse(unit.value.isEmpty, "\(language) is blank: \(key)")
+
+                    // Step 4: the translation needs as many blanks to fill in as the English.
+                    let source = entry.localizations?["en"]?.stringUnit?.value ?? key
+                    XCTAssertEqual(
+                        placeholderCount(unit.value), placeholderCount(source),
+                        "\(language) fills in a different number of values: \(key)")
+                }
             }
         }
     }
@@ -62,10 +65,10 @@ final class LocalizationTests: XCTestCase {
     }
 
     /// Counts the blanks in a text. In "Resized to %@.", the `%@` is a blank that the app fills in
-    /// with a size. Every blank has one @, and the app's text uses @ for nothing else, so counting
-    /// the @ signs is enough. Cutting a text at each @ gives one piece more than there are @ signs.
+    /// with a size. For a number the blank is `%lld`. The app's text has no other percent signs, so
+    /// counting those is enough. Cutting a text at each % gives one piece more than there are signs.
     private func placeholderCount(_ text: String) -> Int {
-        text.components(separatedBy: "@").count - 1
+        text.components(separatedBy: "%").count - 1
     }
 }
 
@@ -84,6 +87,23 @@ private struct Catalog: Decodable {
 
     /// The text in one language.
     struct Localization: Decodable {
+        let stringUnit: StringUnit?
+        let variations: Variations?
+
+        /// The one text, or all the versions for different numbers.
+        var units: [StringUnit] {
+            let versions = variations?.plural.values.compactMap(\.stringUnit) ?? []
+            return (stringUnit.map { [$0] } ?? []) + versions
+        }
+    }
+
+    /// The versions for different numbers. They are called "one", "few" and "other".
+    struct Variations: Decodable {
+        let plural: [String: Version]
+    }
+
+    /// One of those versions.
+    struct Version: Decodable {
         let stringUnit: StringUnit?
     }
 

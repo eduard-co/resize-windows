@@ -23,3 +23,9 @@
 - Add a Safari extension with a toolbar button that resizes the page instead of the window.
 - Show the whole display in the preview. Its bottom edge was cut off.
 - Require macOS 26 or later.
+- Add a settings window with the tabs General, Sizes and Displays. Open it with Command-comma or the
+  gear in the menu bar pop-up. **Open at login** and **Remember windows per display** moved there.
+- Save up to 8 sizes of your own, and hide the ones you don't use. The main window, the Resize menu,
+  the menu bar pop-up and the Safari button follow.
+- See which sets of displays the app remembers, and forget one.
+- Open the app with only its menu bar icon, if you turn off **Show the window when the app opens**.

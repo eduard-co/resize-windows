@@ -1,7 +1,7 @@
 // What the panel under the toolbar button does: it shows the size of the page and a list of sizes,
 // and passes your choice on to "background.js", which does the resizing.
 
-import { ALLOWED, RATIOS, isSame, label, parseSize } from "./sizes.js";
+import { ALLOWED, isSame, label, loadColumns, parseSize } from "./sizes.js";
 import { isLargerThanScreen, readState, resizePage } from "./resize.js";
 
 /// How often to look at the page's size, in thousandths of a second. 500 is twice a second.
@@ -19,7 +19,7 @@ let tab = null;
 let state = null;
 let isResizing = false;
 
-/// Every button in the three columns, each together with its size.
+/// Every button in the columns, each together with its size.
 const sizeButtons = [];
 
 /// Fills in the texts that never change.
@@ -38,14 +38,26 @@ function fillInTexts() {
     }
 }
 
-/// Builds the three columns.
-function buildColumns() {
-    for (const ratio of RATIOS) {
+/// Builds the columns: up to three shapes, and the sizes the person added in the app.
+function buildColumns(columns) {
+    // A fourth column needs a wider panel. "popup.css" says how wide.
+    document.body.classList.toggle("wide", columns.length > 3);
+    find("columns").style.setProperty("--count", columns.length);
+
+    for (const ratio of columns) {
         const column = document.createElement("section");
         const title = document.createElement("h2");
         const shape = document.createElement("span");
-        shape.style.height = `${16 / ratio.shape}px`;
-        title.append(shape, ratio.name);
+
+        // The own sizes have no shape of their own, so they get a star.
+        if (ratio.isOwn) {
+            shape.className = "star";
+            shape.textContent = "☆";
+        } else {
+            shape.style.height = `${16 / ratio.shape}px`;
+        }
+
+        title.append(shape, ratio.isOwn ? text("yours") : ratio.name);
         column.append(title);
 
         for (const [width, height] of ratio.sizes) {
@@ -183,7 +195,7 @@ function rememberBox(id) {
 
 // Everything above only explains how to do things. From here on, they are really done.
 fillInTexts();
-buildColumns();
+buildColumns(await loadColumns(browser));
 showStatus("hint");
 rememberBox("width");
 rememberBox("height");

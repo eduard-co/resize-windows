@@ -6,9 +6,12 @@ Resize Windows/
   MenuBarController.swift  The menu bar icon, and opening and closing its pop-up.
   AppModel.swift      State shared by the views.
   LoginItem.swift     Opening the app at login.
+  SettingsWindow.swift  The settings window and its tabs.
+  SizeStorage.swift   Saving the list of sizes, and sharing it with the Safari button.
+  SafariButton.swift  Whether the Safari button is on.
   LayoutKeeper.swift  Restoring windows when displays are connected or disconnected.
   ContentView.swift   Switches between the permission screen and the window list.
-  Views/              The other SwiftUI views.
+  Views/              The other SwiftUI views. The settings are in Views/Settings/.
   Debug/              Extras for developers: the Debug menu and live log. Not in the Release build.
   Windows/            Finding and resizing windows, presets, geometry. No UI.
 Resize WindowsTests/  Unit tests, hosted by the app.
@@ -38,6 +41,14 @@ picked in the other.
 2. When Core Graphics announces a display change, it stops recording. Once the displays have been
    quiet for two seconds, it moves the windows to the places recorded for the new setup.
 
+It publishes the setups it knows as `remembered`, which the Displays tab shows.
+
+## Sizes
+
+`AspectRatio.resolutions` holds the ready-made sizes. `SizeList` holds the person's own sizes and the
+ready-made ones that are hidden, and gives the columns to show. `AppModel.sizes` is the one copy that
+every view uses. It stores hidden sizes and not visible ones, so new presets show up by themselves.
+
 ## Safari button
 
 1. `popup.js` shows the page's size and the list of sizes, and sends your choice to `background.js`.
@@ -46,8 +57,10 @@ picked in the other.
 2. `resize.js` measures the page and its window, makes the window larger by the difference, waits for
    the page to follow, and measures again. If Safari's bars changed too, it corrects the size.
 
-The extension doesn't talk to the app. It has its own copy of the sizes in `sizes.js`, and a test
-compares them with `Resolution.swift`.
+The extension has its own copy of the ready-made sizes in `sizes.js`, and a test compares them with
+`Resolution.swift`. Own and hidden sizes come from the app: `SizeStorage` writes them to `sizes.json`
+in an app group folder, and each time the panel opens, `SafariWebExtensionHandler` reads that file and
+answers. The app doesn't have to be running. Without an answer, the panel shows the ready-made sizes.
 
 ## Decisions
 
@@ -61,6 +74,12 @@ what a website sees. Where Safari doesn't allow scripts, it uses the tab's size 
 its window grow out of the icon. The panel is transparent and larger than the pop-up, so SwiftUI can
 animate size and shape without resizing a window. On macOS 27 it opens and closes through the status
 item's expanded interface session.
+
+**An AppKit window for the settings.** SwiftUI's `Settings` scene can only be opened from inside a
+SwiftUI scene, and the pop-up isn't in one. `NSTabViewController` gives the standard toolbar tabs.
+
+**The app group's name starts with the team.** Such a group needs no provisioning profile and doesn't
+make macOS ask about data from other apps. Debug and Release use different groups.
 
 **macOS keeps the "Open at login" setting.** The app reads `SMAppService.mainApp.status` instead of
 saving its own copy, because the setting can also be changed in System Settings. At login, macOS
