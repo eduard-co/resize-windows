@@ -214,6 +214,10 @@
 #log time { margin-inline-end: 10px; color: #c9701c; }
 #debug .info { flex: none; overflow: hidden; margin: 5px 34px 1px 10px; max-width: none; white-space: nowrap; text-overflow: ellipsis; font: 18px/1.1 "VT323", Menlo, monospace; }
 
+/* The two languages under the main window. The one that is on is black, like an old button. */
+#debug .info button { padding: 0 8px 1px; border: 1px solid #000; background: #fff; font: inherit; }
+#debug .info button[aria-pressed=true] { background: #000; color: #fff; }
+
 /* The corner to resize a window with. */
 .grow { position: absolute; right: 2px; bottom: 2px; width: 26px; height: 26px; padding: 0; border: 0; background: none; cursor: nwse-resize !important; touch-action: none; }
 .grow::before, .grow::after { content: ""; position: absolute; border: 2px solid #555; background: #eee; }

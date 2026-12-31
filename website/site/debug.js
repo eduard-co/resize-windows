@@ -252,6 +252,17 @@
         tidyUp();
     };
 
+    // Shows the picture of the main window in another language, such as "ro".
+    const speak = (button) => {
+        const code = button.dataset.language;
+        const name = code === "en" ? "images/main" : `images/debug-main-${code}`;
+        one("#win-main source").srcset = `${name}-dark.png`;
+        one("#win-main img").src = `${name}-light.png`;
+        for (const other of all("[data-language]")) other.setAttribute("aria-pressed", other === button);
+        write(`Language: ${code}. The real app has to start again for this`);
+    };
+    for (const button of all("[data-language]")) button.addEventListener("click", () => speak(button));
+
     // What the menu items, icons and buttons do. The words are the ones after "data-do".
     const actions = {
         about: () => say("Resize Windows, the debug side. Best viewed in any browser, at any size. That’s the whole point."),

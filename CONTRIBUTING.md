@@ -115,8 +115,8 @@ Then make the picture for shared links again; `website/screenshots/share.html` s
 
 The small π in the corner turns the page over to a secret side: `debug.css`, `debug.js` and the end of
 `index.html`. It shows the Debug build. Its live log and Debug menu are copies made of text, so change
-them there when the real ones change. This takes pictures to compare them with, and a new picture of
-the orange icon:
+them there when the real ones change. Take its pictures again when the main window or the orange icon
+changes. This also takes a picture of the log to compare the copy with:
 
 ```sh
 website/screenshots/take-debug-screenshots.sh

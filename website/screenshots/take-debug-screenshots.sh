@@ -1,8 +1,9 @@
 #!/bin/bash
 # Takes the pictures of the Debug build, the version of the app for developers, for the hidden page
-# of the website: its icon, and its main window in English and Romanian. They go to
-# website/site/images. It also takes a picture of the live log. The page has a copy of that made of
-# text, so that picture is for you: compare it with website/site/index.html. Run this again whenever
+# of the website: its icon, and its main window in Romanian. They go to website/site/images. In
+# English that window is the same as the one from take-screenshots.sh. This script also takes a
+# picture of the live log. The page has a copy of that made of text, so that picture is for you:
+# compare it with website/site/index.html. Run this again whenever
 # one of those looks different:
 #
 #     website/screenshots/take-debug-screenshots.sh
@@ -152,8 +153,7 @@ for language in en ro; do
 done
 
 # Only now replace the old pictures, so a failed run never leaves a mix of old and new ones.
-for name in debug-icon debug-main-en-light debug-main-en-dark debug-main-ro-light \
-    debug-main-ro-dark debug-log-light debug-log-dark; do
+for name in debug-icon debug-main-ro-light debug-main-ro-dark debug-log-light debug-log-dark; do
     if [[ ! -s "$work/images/$name.png" ]]; then
         echo "$name.png is missing" >&2
         exit 1

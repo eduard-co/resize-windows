@@ -109,15 +109,20 @@ extension DemoPhotographer {
             throw Problem(text: "connect a sharp (Retina) display first")
         }
 
-        // The main window, in the language that the script asked for, such as "en".
+        // The main window in Romanian, if the script asked for that. In English it looks exactly like
+        // the normal app's, which take-screenshots.sh photographs.
         let language = Bundle.main.preferredLocalizations.first ?? "en"
-        try await photographMain(model, on: screen, name: "debug-main-\(language)")
+        if language != "en" {
+            try await photographMain(model, on: screen, name: "debug-main-\(language)")
+            return
+        }
 
-        // The icon is the same in every language, and the log is always in English.
-        guard language == "en" else { return }
+        // The icon and the log are the same in every language.
         try saveIcon(as: "debug-icon.png")
 
-        // Hide the app while the log fills up, and give the keyboard back in the meantime.
+        // The app only looks for windows while its own window is open. After that, hide it while
+        // the log fills up, and give the keyboard back in the meantime.
+        try await wait("the window list stayed empty") { model.hasScanned }
         NSApp.hide(nil)
         try await fillLog(model)
         NSApp.unhide(nil)

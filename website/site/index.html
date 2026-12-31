@@ -103,8 +103,9 @@
             <h2>Always in the menu bar</h2>
             <p>Close the window and the app stays one click away. Its icon opens the list of windows.
                 Choose one, and you get the same preview and the sizes that fit your display.</p>
-            <p>The Dock icon is only there while the app’s window is open. Turn on <strong>Open at
-                login</strong> and it starts quietly, with nothing but the menu bar icon.</p>
+            <p>The Dock icon is only there while one of the app’s windows is open. Turn on <strong>Open at
+                login</strong> in the settings, behind the gear, and it starts quietly, with nothing but
+                the menu bar icon.</p>
         </div>
         <div class="popups">
             <picture>
@@ -119,12 +120,27 @@
     </div>
 </section>
 
+<section class="tint" id="sizes-of-your-own">
+    <div class="wrap split">
+        <picture class="settings">
+            <source srcset="images/settings-sizes-dark.png" media="(prefers-color-scheme: dark)">
+            <img src="images/settings-sizes-light.png" width="1280" height="1146" loading="lazy" alt="The Sizes tab of the settings. At the top are three sizes that someone added. Below are all ready-made sizes with a checkbox for each.">
+        </picture>
+        <div>
+            <h2>Keep the sizes you use</h2>
+            <p>Need 1080 × 1350 every week? Save up to 8 sizes of your own, and they get a column beside the
+                others. Turn off the ready-made ones you never pick.</p>
+            <p>The app’s window, the menu bar and the Safari button all follow your list.</p>
+        </div>
+    </div>
+</section>
+
 <!-- Three drawings of a desk. "use" repeats the shapes that are written down once at the start. -->
 <section class="wrap" id="displays">
     <div class="head">
         <h2>Unplug your monitor. Your windows know where to go.</h2>
-        <p>Turn on <strong>Remember windows per display</strong> and every set of displays gets its own
-            layout. Unplug the monitor and your windows return to their places on the MacBook. Plug it
+        <p>Turn on <strong>Remember windows per display</strong> in the settings and every set of displays
+            gets its own layout. Unplug the monitor and your windows return to their places on the MacBook. Plug it
             back in and they go back to the monitor.</p>
     </div>
 
@@ -168,7 +184,8 @@
             <figcaption>Both together</figcaption>
         </figure>
     </div>
-    <p class="small">Layouts are kept until you quit the app.</p>
+    <p class="small">Layouts are kept until you quit the app. The settings list them, and you can
+        forget one.</p>
 </section>
 
 <section class="tint" id="safari">
@@ -197,8 +214,8 @@
             <dd>What the app sees stays on your Mac. It saves only its own settings.</dd></div>
         <div><dt>It asks for Accessibility access</dt>
             <dd>macOS requires that before any app can see and resize other apps’ windows.</dd></div>
-        <div><dt>Any size, not only the list</dt>
-            <dd>Type your own width and height. The app remembers the last one you used.</dd></div>
+        <div><dt>A size for just this once</dt>
+            <dd>Type a width and height, without saving them. The app remembers the last one you used.</dd></div>
         <div><dt>It tells you what really happened</dt>
             <dd>Some apps have a smallest or largest size. You always see the size the window got.</dd></div>
         <div><dt>Sizes are in points</dt>
@@ -315,16 +332,19 @@
             <p class="info">A copy of the real one. The buttons work.</p>
         </section>
 
-        <section class="win" id="win-main" aria-label="Resize Windows" style="--x: 43%; --y: 3%; --w: 630px">
+        <section class="win" id="win-main" aria-label="Resize Windows" style="--x: 43%; --y: 1.5%; --w: 560px">
             <h2>Resize Windows</h2>
-            <!-- A picture of the app's main window. -->
+            <!-- The Debug build's main window. In English it looks exactly like the normal one, so it uses the
+                 same picture. "debug.js" shows the Romanian one when someone asks for it. -->
             <div class="scene" style="--shape: 1.406">
                 <picture>
                     <source srcset="images/main-dark.png" media="(prefers-color-scheme: dark)">
                     <img src="images/main-light.png" width="1880" height="1320" alt="The app’s main window, with a list of made-up windows and all sizes in three columns.">
                 </picture>
             </div>
-            <p class="info">The app itself. The windows in its list are made up.</p>
+            <p class="info">Language:
+                <button type="button" data-language="en" aria-pressed="true">English</button>
+                <button type="button" data-language="ro" aria-pressed="false">Romanian</button></p>
         </section>
 
         <section class="win" id="win-menu" aria-label="The app’s Debug menu" style="--x: 41.5%; --y: 63%; --w: 392px">

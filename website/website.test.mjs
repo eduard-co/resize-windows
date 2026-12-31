@@ -44,7 +44,10 @@ test("every picture and link on the page exists", () => {
         assert.ok(page.includes(`id="${id}"`), `there is no place called ${id}`);
     }
 
-    assert.ok(existsSync(new URL("site/images/share.png", import.meta.url)));
+    // The scripts name these in pieces, and the shared link shows the last one.
+    for (const name of ["debug-main-ro-light", "debug-main-ro-dark", "share"]) {
+        assert.ok(existsSync(new URL(`site/images/${name}.png`, import.meta.url)), `${name} is missing`);
+    }
 });
 
 test("no two places on the page have the same name", () => {

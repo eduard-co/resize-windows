@@ -191,6 +191,7 @@ b:nth-of-type(3) { background: #61c554; }
 
 /* These two pictures have see-through edges around them, where the shadow is. The negative space lets
    those edges overlap, so that the pop-ups themselves line up with the rest. */
+.settings img { width: 100%; }
 .popups { display: flex; align-items: flex-start; margin-inline: -30px; }
 .popups picture { flex: 1; }
 .popups img { width: 100%; }
